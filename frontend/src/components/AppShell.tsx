@@ -67,7 +67,7 @@ export default function AppShell() {
         </nav>
         <div className="border-t border-sidebar-border p-2">
           <div className="flex items-center gap-2.5 px-2 py-2">
-            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--tone-accent-bg)] text-[11px] font-semibold text-[var(--tone-accent-fg)]">{iniciales}</span>
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-foreground">{iniciales}</span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium">{user?.nombre}</span>
               <span className="block text-xs text-muted-foreground">{user ? ROLES[user.rol] : ''}</span>

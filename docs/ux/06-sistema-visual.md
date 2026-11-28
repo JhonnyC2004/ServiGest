@@ -5,10 +5,10 @@
 > | Aspecto | Antes | Ahora |
 > |---|---|---|
 > | Tema | Según el sistema operativo | Oscuro por defecto, con interruptor a claro que se recuerda |
-> | Acento | Azul `#2567FF` | Índigo `#5E6AD2`; texto de enlace `#9AA2F0` en oscuro y `#4F5BC4` en claro |
-> | Fondo oscuro | `#0E0E10` | `#0F1011`, barra lateral `#0A0B0C`, tarjeta `#141517` |
-> | Botones | Píldora | Rectangulares, radio 6, alto 32 (28 pequeño, 40 grande) |
-> | Radios | Tarjeta 14, modal 24 | Control 6, tarjeta 8, modal 10 |
+> | Acento | Azul `#2567FF` | Ninguno: paleta monocroma. Botón principal claro sobre oscuro (`#EDEDED`) y oscuro sobre claro (`#171717`). El color queda solo para los tonos de estado |
+> | Fondo oscuro | `#0E0E10` | Negro `#000000`, barra lateral `#050505`, tarjeta `#0A0A0A`, borde `#222222` |
+> | Botones | Píldora | Rectangulares, radio 8, alto 32 (28 pequeño, 40 grande) |
+> | Radios | Tarjeta 14, modal 24 | Control 8, tarjeta 12, modal 14 |
 > | Navegación | Barra superior | Barra lateral de 232 px, plegable en móvil |
 > | Tablas | Filas de 44/56 | Filas de 36, encabezado de 12 px sin mayúsculas |
 > | Tarjetas | Con sombra | Borde fino, sin sombra; la sombra queda para modales y menús |

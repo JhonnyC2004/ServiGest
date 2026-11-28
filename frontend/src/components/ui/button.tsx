@@ -1,4 +1,4 @@
-// Ajustado al sistema visual (docs/ux/06-sistema-visual.md §7): rectangular con radio 6, alto 32/28/40.
+// Ajustado al sistema visual (docs/ux/06-sistema-visual.md §7): rectangular con radio 8, alto 32/28/40.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-[#4F5BC4]",
+        default: "bg-primary text-primary-foreground hover:bg-primary/85",
         destructive:
           "bg-[#C9302C] text-white hover:bg-[#B3261E]",
         outline:
