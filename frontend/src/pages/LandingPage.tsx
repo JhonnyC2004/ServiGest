@@ -39,9 +39,9 @@ const ROLES = [
 ];
 
 const titular = 'font-display font-normal tracking-[-0.02em] text-balance';
-// Botones de la página pública: gris translúcido con borde fino.
-const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground/15 bg-foreground/10 px-5 text-md font-semibold text-foreground transition-colors duration-150 hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
-const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground/15 bg-foreground/10 px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+// Botones de la página pública: negros sólidos en claro; gris translúcido con borde fino en oscuro.
+const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
 const seccion = 'mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28';
 
 function Marca() {
