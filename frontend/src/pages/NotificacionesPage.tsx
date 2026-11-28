@@ -48,7 +48,7 @@ export default function NotificacionesPage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Notificaciones</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Notificaciones</p>
           <h1 className="mt-1 text-xl font-medium">Tus avisos</h1>
           <p className="mt-1 text-sm text-muted-foreground">{noLeidas ? `${noLeidas} sin leer` : 'Estás al día'}</p>
         </div>

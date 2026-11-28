@@ -73,13 +73,13 @@ export function LoginPage() {
   return (
     <AuthCard title="Iniciar sesión" description="Ingresa con tu cuenta de ServiGest.">
       <form className="space-y-4" onSubmit={submit}>
-        {notice && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {notice && <p role="status" className="aviso aviso-alerta">{notice}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
         <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="username" required maxLength={160} /></label>
         <label className={labelClass}>Contraseña<input className={fieldClass} name="password" type="password" autoComplete="current-password" required /></label>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Validando...' : 'Entrar'}</Button>
-        <Link className="block text-center text-sm text-primary hover:underline" to="/recuperar">Olvidé mi contraseña</Link>
-        {setupRequired && <Link className="block text-center text-sm text-primary hover:underline" to="/configurar">Primera vez: crear administrador inicial</Link>}
+        <Link className="block text-center text-sm text-accent-text hover:underline" to="/recuperar">Olvidé mi contraseña</Link>
+        {setupRequired && <Link className="block text-center text-sm text-accent-text hover:underline" to="/configurar">Primera vez: crear administrador inicial</Link>}
         {setupStatusError && <p role="status" className="text-center text-sm text-muted-foreground">{setupStatusError}</p>}
       </form>
     </AuthCard>
@@ -139,8 +139,8 @@ export function InitialSetupPage() {
 
   if (statusError) {
     return <AuthCard title="No se pudo iniciar la configuración" description="Comprueba que el backend esté disponible.">
-      <p role="alert" className="mb-4 text-sm text-red-800">{statusError}</p>
-      <Link className="block text-center text-sm text-primary hover:underline" to="/login">Volver al inicio de sesión</Link>
+      <p role="alert" className="mb-4 text-sm text-destructive">{statusError}</p>
+      <Link className="block text-center text-sm text-accent-text hover:underline" to="/login">Volver al inicio de sesión</Link>
     </AuthCard>;
   }
   if (setupRequired === false) return <Navigate to="/login" replace />;
@@ -153,13 +153,13 @@ export function InitialSetupPage() {
   return (
     <AuthCard title="Crear administrador inicial" description="Esta opción solo está disponible mientras no exista una cuenta administradora.">
       <form className="space-y-4" onSubmit={submit}>
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
         <label className={labelClass}>Nombre<input className={fieldClass} name="nombre" autoComplete="name" required maxLength={120} /></label>
         <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="email" required maxLength={160} /></label>
         <label className={labelClass}>Contraseña<input className={fieldClass} name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} pattern="(?=.*[A-Za-z])(?=.*\d).{8,72}" required /></label>
         <label className={labelClass}>Confirmar contraseña<input className={fieldClass} name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Creando cuenta...' : 'Crear y entrar'}</Button>
-        <Link className="block text-center text-sm text-primary hover:underline" to="/login">Volver al inicio de sesión</Link>
+        <Link className="block text-center text-sm text-accent-text hover:underline" to="/login">Volver al inicio de sesión</Link>
       </form>
     </AuthCard>
   );
@@ -189,16 +189,16 @@ export function ForgotPasswordPage() {
     <AuthCard title="Recuperar contraseña" description="Te indicaremos cómo continuar si la cuenta está registrada.">
       {sent ? (
         <div className="space-y-4">
-          <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">Si el correo está registrado, recibirás instrucciones para recuperar el acceso.</p>
+          <p role="status" className="aviso aviso-ok">Si el correo está registrado, recibirás instrucciones para recuperar el acceso.</p>
           <p className="text-sm text-muted-foreground">En desarrollo, el enlace se imprime en la consola del backend.</p>
-          <Link className="block text-center text-sm text-primary hover:underline" to="/login">Volver a iniciar sesión</Link>
+          <Link className="block text-center text-sm text-accent-text hover:underline" to="/login">Volver a iniciar sesión</Link>
         </div>
       ) : (
         <form className="space-y-4" onSubmit={submit}>
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className="aviso aviso-error">{error}</p>}
           <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="email" required maxLength={160} /></label>
           <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Enviando...' : 'Solicitar enlace'}</Button>
-          <Link className="block text-center text-sm text-primary hover:underline" to="/login">Volver a iniciar sesión</Link>
+          <Link className="block text-center text-sm text-accent-text hover:underline" to="/login">Volver a iniciar sesión</Link>
         </form>
       )}
     </AuthCard>
@@ -235,10 +235,10 @@ export function ResetPasswordPage() {
   return (
     <AuthCard title="Crear contraseña nueva" description="Usa al menos 8 caracteres, una letra y un número.">
       {!token ? (
-        <p role="alert" className="text-sm text-red-800">El enlace no incluye un token válido.</p>
+        <p role="alert" className="text-sm text-destructive">El enlace no incluye un token válido.</p>
       ) : (
         <form className="space-y-4" onSubmit={submit}>
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className="aviso aviso-error">{error}</p>}
           <label className={labelClass}>Nueva contraseña<input className={fieldClass} name="newPassword" type="password" minLength={8} maxLength={72} pattern="(?=.*[A-Za-z])(?=.*\d).{8,72}" autoComplete="new-password" required /></label>
           <label className={labelClass}>Confirmar contraseña<input className={fieldClass} name="confirmPassword" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></label>
           <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Guardando...' : 'Guardar contraseña'}</Button>
@@ -282,7 +282,7 @@ export function PasswordChangePage() {
   return (
     <AuthCard title="Completa tu primer acceso" description={`Hola, ${user?.nombre ?? 'usuario'}. Crea una contraseña personal para continuar.`}>
       <form className="space-y-4" onSubmit={submit}>
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
         <label className={labelClass}>Nueva contraseña<input className={fieldClass} name="newPassword" type="password" minLength={8} maxLength={72} pattern="(?=.*[A-Za-z])(?=.*\d).{8,72}" autoComplete="new-password" required /></label>
         <label className={labelClass}>Confirmar contraseña<input className={fieldClass} name="confirmPassword" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></label>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Guardando...' : 'Guardar y entrar'}</Button>
@@ -333,8 +333,8 @@ export function ProfilePage() {
       <CardHeader><CardTitle>Mi perfil</CardTitle><CardDescription>Actualiza tus datos. El rol solo puede cambiarlo un administrador.</CardDescription></CardHeader>
       <CardContent>
         <form className="max-w-xl space-y-4" onSubmit={submit}>
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
+          {error && <p role="alert" className="aviso aviso-error">{error}</p>}
+          {notice && <p role="status" className="aviso aviso-ok">{notice}</p>}
           <label className={labelClass}>Nombre<input className={fieldClass} name="nombre" required maxLength={120} defaultValue={user?.nombre ?? ''} /></label>
           <label className={labelClass}>Correo<input className={`${fieldClass} opacity-70`} value={user?.email ?? ''} readOnly /></label>
           <label className={labelClass}>Teléfono<input className={fieldClass} name="telefono" maxLength={20} defaultValue={user?.telefono ?? ''} /></label>

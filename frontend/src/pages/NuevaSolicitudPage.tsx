@@ -111,7 +111,7 @@ export default function NuevaSolicitudPage() {
   return (
     <>
       <header>
-        <Link to="/solicitudes" className="text-sm text-primary hover:underline">← Solicitudes</Link>
+        <Link to="/solicitudes" className="text-sm text-accent-text hover:underline">← Solicitudes</Link>
         <h1 className="mt-2 text-xl font-medium">Nueva solicitud</h1>
         <p className="mt-1 text-sm text-muted-foreground">El plazo de atención se calcula según la prioridad.</p>
       </header>
@@ -119,7 +119,7 @@ export default function NuevaSolicitudPage() {
         <CardHeader><CardTitle>Datos del servicio</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={enviar} noValidate className="space-y-4">
-            {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+            {error && <p role="alert" className="aviso aviso-error">{error}</p>}
             {esCoordinador && (
               <label className={etiqueta}>Cliente
                 <select className={campo} value={valores.clienteId} onChange={cambiar('clienteId')} {...invalido('clienteId')}>

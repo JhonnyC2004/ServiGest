@@ -118,7 +118,7 @@ function PrimerosPasos({ pasos, usuarioId }: { pasos: Paso[]; usuarioId: number 
           {pasos.map((p, i) => (
             <li key={p.texto} className="flex items-center gap-3 text-sm">
               <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${p.hecho ? 'bg-primary text-primary-foreground' : 'border'}`}>{p.hecho ? '✓' : i + 1}</span>
-              {p.hecho ? <span className="text-muted-foreground line-through">{p.texto}</span> : <Link className="text-primary hover:underline" to={p.enlace}>{p.texto}</Link>}
+              {p.hecho ? <span className="text-muted-foreground line-through">{p.texto}</span> : <Link className="text-accent-text hover:underline" to={p.enlace}>{p.texto}</Link>}
               <span className="sr-only">{p.hecho ? '(hecho)' : '(pendiente)'}</span>
             </li>
           ))}
@@ -154,14 +154,14 @@ export default function HomePage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Inicio</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Inicio</p>
           <h1 className="mt-1 text-xl font-medium">Hola, {user.nombre}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{SALUDO[user.rol]}</p>
         </div>
         {(user.rol === 'cliente' || user.rol === 'coordinador') && <Button asChild><Link to="/solicitudes/nueva">Nueva solicitud</Link></Button>}
       </header>
 
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="aviso aviso-error">{error}</p>}
       {!resumen ? !error && <p role="status" className="text-sm text-muted-foreground">Cargando tu resumen…</p> : (
         <>
           <PrimerosPasos pasos={resumen.pasos} usuarioId={user.id} />
@@ -169,7 +169,7 @@ export default function HomePage() {
             {resumen.contadores.map((c) => (
               <Link key={c.etiqueta} to={c.enlace} className="rounded-xl border bg-card p-4 hover:bg-accent">
                 <span className="block text-xs font-medium uppercase text-muted-foreground">{c.etiqueta}</span>
-                <span className={`mt-1 block text-xl font-medium tabular-nums ${c.destacado ? 'text-primary' : ''}`}>{c.valor}</span>
+                <span className={`mt-1 block text-xl font-medium tabular-nums ${c.destacado ? 'text-accent-text' : ''}`}>{c.valor}</span>
               </Link>
             ))}
           </section>
@@ -181,7 +181,7 @@ export default function HomePage() {
                 <ul className="divide-y">
                   {resumen.recientes.map((s) => (
                     <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span><Link className="font-mono text-primary hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link> · {s.equipo}</span>
+                      <span><Link className="font-mono text-accent-text hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link> · {s.equipo}</span>
                       <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
                     </li>
                   ))}
@@ -196,7 +196,7 @@ export default function HomePage() {
                 <ul className="space-y-2">
                   {resumen.proximas.map((p) => (
                     <li key={p.id} className="flex justify-between gap-3 text-sm">
-                      <Link className="font-mono text-primary hover:underline" to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
+                      <Link className="font-mono text-accent-text hover:underline" to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
                       <span className="text-muted-foreground">{venceEn(p.fechaLimite)}</span>
                     </li>
                   ))}

@@ -60,7 +60,7 @@ function messageFrom(error: unknown) {
 
 function Status({ active }: { active: boolean }) {
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${active ? 'bg-green-100 text-green-800' : 'bg-muted text-muted-foreground'}`}>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${active ? 'bg-[var(--tone-success-bg)] text-[var(--tone-success-fg)]' : 'bg-muted text-muted-foreground'}`}>
       {active ? 'Activo' : 'Inactivo'}
     </span>
   );
@@ -187,9 +187,9 @@ function ResourcePanel<T extends { id: number }>({
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        {!token && <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Conecta con un token JWT para consultar y administrar este recurso.</p>}
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-        {notice && <p role="status" className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>}
+        {!token && <p className="aviso aviso-alerta">Conecta con un token JWT para consultar y administrar este recurso.</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
+        {notice && <p role="status" className="aviso aviso-ok">{notice}</p>}
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.8fr)]">
           <div className="min-w-0">
@@ -310,7 +310,7 @@ function ClienteForm({ editing, onSave, onCancel }: PanelFormProps<Cliente>) {
           </div>
         ))}
       </div>
-      {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
+      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
       <FormActions editing={!!editing} onCancel={onCancel} />
     </form>
   );
@@ -354,7 +354,7 @@ function TecnicoForm({ editing, specialties, onSave, onCancel }: PanelFormProps<
           </label>
         ))}
       </fieldset>
-      {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
+      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
       <FormActions editing={!!editing} onCancel={onCancel} />
     </form>
   );
@@ -482,7 +482,7 @@ export default function AdminPage() {
     <main className="mx-auto min-h-screen max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Administración</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Administración</p>
           <h1 className="mt-1 text-3xl font-semibold">ServiGest</h1>
           <p className="mt-1 font-medium">Clientes, técnicos y catálogos</p>
           <p className="mt-2 text-muted-foreground">Gestiona registros, especialidades y parámetros operativos.</p>

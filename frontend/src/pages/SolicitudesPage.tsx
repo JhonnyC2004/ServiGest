@@ -58,7 +58,7 @@ function SolicitudesPage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Solicitudes</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Solicitudes</p>
           <h1 className="mt-1 text-xl font-medium">{TITULOS[rol]}</h1>
         </div>
         {(rol === 'cliente' || rol === 'coordinador') && <Button asChild><Link to="/solicitudes/nueva">Nueva solicitud</Link></Button>}
@@ -108,7 +108,7 @@ function SolicitudesPage() {
                 <li key={s.id}>
                   <Link to={`/solicitudes/${s.id}`} className="block space-y-2 px-4 py-3 hover:bg-accent">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm text-primary">{s.codigo}</span>
+                      <span className="font-mono text-sm text-accent-text">{s.codigo}</span>
                       <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
                     </div>
                     <p className="text-sm font-medium">{s.equipo}</p>
@@ -138,7 +138,7 @@ function SolicitudesPage() {
                 <tbody>
                   {items.map((s) => (
                     <tr key={s.id} className="border-t hover:bg-accent">
-                      <td className="whitespace-nowrap px-3 py-3 font-mono"><Link className="text-primary hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link></td>
+                      <td className="whitespace-nowrap px-3 py-3 font-mono"><Link className="text-accent-text hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link></td>
                       <td className="px-3 py-3"><span className="font-medium">{s.equipo}</span><div className="text-muted-foreground">{s.categoria.nombre} · {s.sede.nombre}</div></td>
                       {rol !== 'cliente' && <td className="px-3 py-3">{s.cliente.razonSocial}</td>}
                       <td className="px-3 py-3"><Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora></td>

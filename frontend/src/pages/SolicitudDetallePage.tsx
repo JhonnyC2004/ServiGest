@@ -93,7 +93,7 @@ export default function SolicitudDetallePage() {
   return (
     <>
       <header className="space-y-2">
-        <Link to="/solicitudes" className="text-sm text-primary hover:underline">← Solicitudes</Link>
+        <Link to="/solicitudes" className="text-sm text-accent-text hover:underline">← Solicitudes</Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-xl">{solicitud.codigo}</h1>
           <Pildora tono={estado.tono}>{estado.nombre}</Pildora>
@@ -105,7 +105,7 @@ export default function SolicitudDetallePage() {
 
       {aviso && <p role="status" className="rounded-lg bg-[var(--tone-success-bg)] px-4 py-3 text-sm text-[var(--tone-success-fg)]">{aviso}</p>}
       {errorAccion && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 aviso aviso-error">
           <span>{errorAccion.mensaje}</span>
           {errorAccion.conflicto && <Button type="button" variant="outline" onClick={() => { setErrorAccion(null); void cargar(); }}>Recargar solicitud</Button>}
         </div>
@@ -250,7 +250,7 @@ function AsignarModal({ solicitud, onClose, onAsignada }: { solicitud: Solicitud
         <p className="text-sm text-muted-foreground">
           Se requiere la especialidad de <strong>{solicitud.categoria.nombre}</strong>, disponibilidad y carga por debajo del máximo. La API vuelve a validarlo al confirmar.
         </p>
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
         {!tecnicos ? <p role="status" className="text-sm text-muted-foreground">Cargando técnicos…</p> : (
           <fieldset className="max-h-72 space-y-2 overflow-y-auto">
             <legend className="sr-only">Técnicos</legend>
@@ -312,14 +312,14 @@ function Adjuntos({ solicitudId, puedeSubir }: { solicitudId: number; puedeSubir
     <Card>
       <CardHeader><CardTitle>Adjuntos</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
         {!lista ? <p role="status" className="text-sm text-muted-foreground">Cargando adjuntos…</p> : !lista.length ? (
           <p className="text-sm text-muted-foreground">No hay archivos adjuntos.</p>
         ) : (
           <ul className="space-y-2">
             {lista.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <button type="button" className="text-left text-primary hover:underline" onClick={() => { void descargarAdjunto(solicitudId, a).catch((e: unknown) => setError(mensajeDe(e))); }}>
+                <button type="button" className="text-left text-accent-text hover:underline" onClick={() => { void descargarAdjunto(solicitudId, a).catch((e: unknown) => setError(mensajeDe(e))); }}>
                   {a.nombre}
                 </button>
                 <span className="text-xs text-muted-foreground">{kb(a.tamano)} · {a.subidoPor} · <span className="font-mono">{fechaHora(a.createdAt)}</span></span>

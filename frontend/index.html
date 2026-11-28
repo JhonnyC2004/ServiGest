@@ -7,12 +7,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>ServiGest</title>
-    <!-- Tema oscuro según la preferencia del sistema (docs/ux/06-sistema-visual.md) -->
+    <!-- Tema: oscuro por defecto; el interruptor guarda la elección en localStorage -->
     <script>
-      const oscuro = matchMedia("(prefers-color-scheme: dark)");
-      const aplicar = () => document.documentElement.classList.toggle("dark", oscuro.matches);
-      aplicar();
-      oscuro.addEventListener("change", aplicar);
+      let tema = "oscuro";
+      try { tema = localStorage.getItem("servigest-tema") || "oscuro"; } catch { /* sin almacenamiento */ }
+      document.documentElement.classList.toggle("dark", tema !== "claro");
     </script>
   </head>
   <body>

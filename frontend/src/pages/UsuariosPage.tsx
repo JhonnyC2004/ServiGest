@@ -185,8 +185,8 @@ export default function UsuariosPage() {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {notice && <p role="status" className="break-all rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
+        {notice && <p role="status" className="break-all aviso aviso-ok">{notice}</p>}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(19rem,0.7fr)]">
           <div className="min-w-0">
             <form onSubmit={search} className="mb-4 flex flex-wrap gap-2">
@@ -217,7 +217,7 @@ export default function UsuariosPage() {
                       <tr key={item.id}>
                         <td className="px-3 py-3"><strong>{item.nombre}</strong><div className="text-muted-foreground">{item.email}</div></td>
                         <td className="px-3 py-3">{item.rol}{item.perfil && <div className="text-xs text-muted-foreground">Perfil vinculado: {item.perfil}</div>}{item.debeCambiarPassword && <div className="text-xs text-amber-700">Debe cambiar contraseña</div>}</td>
-                        <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${item.activo ? 'bg-green-100 text-green-800' : 'bg-muted text-muted-foreground'}`}>{item.activo ? 'Activo' : 'Inactivo'}</span></td>
+                        <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${item.activo ? 'bg-[var(--tone-success-bg)] text-[var(--tone-success-fg)]' : 'bg-muted text-muted-foreground'}`}>{item.activo ? 'Activo' : 'Inactivo'}</span></td>
                         <td className="px-3 py-3">
                           <div className="flex flex-wrap gap-1">
                             <Button size="sm" type="button" variant="outline" onClick={() => setEditing(item)}>Editar</Button>

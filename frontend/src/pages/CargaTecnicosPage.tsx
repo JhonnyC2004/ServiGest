@@ -25,7 +25,7 @@ export default function CargaTecnicosPage() {
   return (
     <>
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Equipo</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Equipo</p>
         <h1 className="mt-1 text-xl font-medium">Carga de técnicos</h1>
         <p className="mt-1 text-sm text-muted-foreground">Solicitudes asignadas, en proceso o esperando al cliente, frente a la carga máxima de cada técnico.</p>
       </header>
@@ -36,7 +36,7 @@ export default function CargaTecnicosPage() {
       ) : !tecnicos ? <p role="status" className="text-sm text-muted-foreground">Cargando técnicos…</p> : !tecnicos.length ? (
         <Card><CardContent className="p-6 text-sm">
           <p className="font-medium">No hay técnicos activos.</p>
-          <p className="mt-1 text-muted-foreground">Créalos con sus especialidades en <Link className="text-primary hover:underline" to="/admin">Clientes y catálogos</Link>.</p>
+          <p className="mt-1 text-muted-foreground">Créalos con sus especialidades en <Link className="text-accent-text hover:underline" to="/admin">Clientes y catálogos</Link>.</p>
         </CardContent></Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -65,7 +65,7 @@ export default function CargaTecnicosPage() {
                     <ul className="space-y-2">
                       {t.activas.map((s) => (
                         <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                          <Link className="font-mono text-primary hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link>
+                          <Link className="font-mono text-accent-text hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link>
                           <span className="flex items-center gap-2">
                             <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
                             <span className="text-xs text-muted-foreground">{new Date(s.fechaLimite) < new Date() ? 'Vencida' : venceEn(s.fechaLimite)}</span>

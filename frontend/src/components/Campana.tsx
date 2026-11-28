@@ -58,12 +58,12 @@ export default function Campana() {
     <div ref={panel} className="relative">
       <button
         type="button"
-        className="relative grid size-9 place-items-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="relative grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-md:size-9"
         aria-label={noLeidas ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'}
         aria-expanded={abierta}
         onClick={() => setAbierta((v) => !v)}
       >
-        <Bell className="size-5" strokeWidth={1.75} aria-hidden="true" />
+        <Bell className="size-4" strokeWidth={1.75} aria-hidden="true" />
         {noLeidas > 0 && (
           <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
             {noLeidas > 9 ? '9+' : noLeidas}
@@ -72,11 +72,11 @@ export default function Campana() {
       </button>
       {abierta && (
         // En celular el panel ocupa el ancho de la pantalla; anclado a la campana se saldría por la izquierda.
-        <div className="fixed inset-x-4 top-16 z-20 rounded-xl border bg-card shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80" role="dialog" aria-label="Notificaciones">
+        <div className="fixed inset-x-4 top-14 z-30 rounded-xl border bg-popover shadow-[var(--elev)] sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80" role="dialog" aria-label="Notificaciones">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <span className="text-sm font-semibold">Notificaciones</span>
             {noLeidas > 0 && (
-              <button type="button" className="text-xs text-primary hover:underline" onClick={() => { void marcarTodas().then(cargar); }}>
+              <button type="button" className="text-xs text-accent-text hover:underline" onClick={() => { void marcarTodas().then(cargar); }}>
                 Marcar todas como leídas
               </button>
             )}
@@ -98,7 +98,7 @@ export default function Campana() {
                   ))}
                 </ul>
               )}
-          <button type="button" className="block w-full border-t px-4 py-2.5 text-center text-sm text-primary hover:bg-accent" onClick={() => { setAbierta(false); navigate('/notificaciones'); }}>
+          <button type="button" className="block w-full border-t px-4 py-2.5 text-center text-sm text-accent-text hover:bg-accent" onClick={() => { setAbierta(false); navigate('/notificaciones'); }}>
             Ver todas las notificaciones
           </button>
         </div>

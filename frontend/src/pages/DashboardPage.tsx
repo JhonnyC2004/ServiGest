@@ -130,7 +130,7 @@ export default function DashboardPage() {
   return (
     <>
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Dashboard</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Dashboard</p>
         <h1 className="mt-1 text-xl font-medium">Indicadores de servicio</h1>
       </header>
 
@@ -209,7 +209,7 @@ export default function DashboardPage() {
                   <ul className="space-y-3">
                     {datos.proximasAVencer.map((p) => (
                       <li key={p.id} className="flex justify-between gap-3 text-sm">
-                        <Link className="font-mono text-primary hover:underline" to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
+                        <Link className="font-mono text-accent-text hover:underline" to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
                         <span className="text-muted-foreground">{venceEn(p.fechaLimite)}</span>
                       </li>
                     ))}
