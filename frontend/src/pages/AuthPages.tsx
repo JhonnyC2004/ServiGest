@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { Eye, EyeOff } from 'lucide-react';
 import { ApiRequestError, apiRequest } from '@/api/admin';
 import { useAuth, type AuthSession, type UserRole } from '@/auth/AuthContext';
-import BotonTema from '@/components/BotonTema';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import PanelMarca from '@/components/PanelMarca';
@@ -29,12 +28,11 @@ function AuthLayout({ title, description, children, wide = false }: { title: str
     <div className="min-h-dvh bg-background lg:p-4">
       <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:rounded-2xl lg:border lg:p-2">
         <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-6 lg:pt-4 lg:pb-3">
-          <div className="flex h-9 items-center justify-between">
+          <div className="flex h-9 items-center">
             <Link to="/" className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight">
               <Logo className="size-5" />
               ServiGest
             </Link>
-            <BotonTema />
           </div>
           <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center py-10">
             {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}

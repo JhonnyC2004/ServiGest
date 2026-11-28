@@ -124,10 +124,6 @@ h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.025em;text-a
         <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 4h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6ZM12 11h16v4H12ZM4 17h16v4H4Z"/></svg>
         ServiGest
       </a>
-      <button class="icono-btn" id="tema" type="button" aria-label="Cambiar a tema claro">
-        <svg id="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg id="ico-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      </button>
     </header>
 
     <main class="centro">
@@ -197,19 +193,6 @@ h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.025em;text-a
   const $ = (id) => document.getElementById(id);
   const raiz = document.documentElement;
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Tema: misma clave y valores que frontend/src/lib/tema.ts
-  function pintarTema() {
-    const oscuro = raiz.classList.contains('dark');
-    $('ico-sol').hidden = !oscuro; $('ico-luna').hidden = oscuro;
-    $('tema').setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
-  }
-  $('tema').addEventListener('click', () => {
-    const oscuro = raiz.classList.toggle('dark');
-    try { localStorage.setItem('servigest-tema', oscuro ? 'oscuro' : 'claro'); } catch (e) {}
-    pintarTema(); dibujar(2);
-  });
-  pintarTema();
 
   // Mostrar u ocultar la contraseña
   $('ojo').addEventListener('click', () => {
