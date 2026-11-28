@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iniciar sesión · ServiGest</title>
+<!-- Plantilla del login (dos paneles con marco).
+     Tokens: los de frontend/src/index.css (paleta monocroma). Los textos marcados en el código React se conservan. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('servigest-tema')==='claro')document.documentElement.classList.remove('dark')}catch(e){}</script>
+<style>
+:root{
+  --background:#FFFFFF;--panel:#F5F5F5;--card:#FFFFFF;--foreground:#0A0A0A;
+  --muted-foreground:#5C5C5C;--border:#E5E5E5;--input:#D4D4D4;--input-bg:#FFFFFF;
+  --primary:#171717;--primary-foreground:#FFFFFF;--primary-hover:#171717D9;--ring:#171717;
+  --hover:#0A0A0A0D;--dot:10,10,10;
+  --danger-bg:#EB575724;--danger-fg:#B3261E;--alerta-bg:#F2994A26;--alerta-fg:#8A4100;
+  --elev:0 8px 24px #1A1B1E1F,0 2px 6px #1A1B1E14;
+  color-scheme:light;
+}
+.dark{
+  --background:#000000;--panel:#0A0A0A;--card:#000000;--foreground:#EDEDED;
+  --muted-foreground:#A1A1A1;--border:#222222;--input:#333333;--input-bg:#0A0A0A;
+  --primary:#EDEDED;--primary-foreground:#0A0A0A;--primary-hover:#EDEDEDD9;--ring:#EDEDED;
+  --hover:#FFFFFF0F;--dot:237,237,237;
+  --danger-bg:#EB575729;--danger-fg:#F47C7C;--alerta-bg:#F2994A24;--alerta-fg:#F5B37A;
+  --elev:0 8px 24px #0000007A,0 2px 6px #00000052;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font:400 14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+::selection{background:var(--foreground);color:var(--background)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:6px}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{flex:none}
+[hidden]{display:none!important}
+
+/* Marco: dos paneles dentro de un borde redondeado.
+   El margen inferior de 56 px deja sitio a los controles de la plantilla; en la app sería 16 px. */
+.marco{min-height:calc(100dvh - 72px);margin:16px 16px 56px;border:1px solid var(--border);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);padding:8px}
+.lado-form{display:flex;flex-direction:column;padding:16px 24px 12px}
+.barra{display:flex;align-items:center;justify-content:space-between;height:36px}
+.marca{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;letter-spacing:-.01em;text-decoration:none;border-radius:6px}
+.marca svg{width:20px;height:20px}
+.icono-btn{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--muted-foreground);transition:background-color .15s,color .15s}
+.icono-btn:hover{background:var(--hover);color:var(--foreground)}
+.icono-btn svg{width:16px;height:16px}
+
+.centro{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:40px 0}
+.form{width:100%;max-width:400px}
+h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.025em;text-align:center;text-wrap:balance}
+.sub{margin-top:8px;color:var(--muted-foreground);text-align:center;text-wrap:pretty}
+.campos{margin-top:32px;display:grid;gap:18px}
+.etiqueta{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.fila-etiqueta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.fila-etiqueta .etiqueta{margin:0}
+.enlace{font-size:13px;color:var(--muted-foreground);text-decoration:underline;text-decoration-color:transparent;transition:color .15s,text-decoration-color .15s;border-radius:4px}
+.enlace:hover{color:var(--foreground);text-decoration-color:currentColor}
+.enlace-fuerte{color:var(--foreground);font-weight:500;text-decoration-color:var(--input)}
+.campo{display:block;width:100%;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--input);background:var(--input-bg);color:var(--foreground);font:inherit;transition:border-color .15s,box-shadow .15s}
+.campo::placeholder{color:var(--muted-foreground)}
+.campo:hover{border-color:color-mix(in srgb,var(--input) 60%,var(--foreground))}
+.campo:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 18%,transparent)}
+.campo[aria-invalid=true]{border-color:var(--danger-fg)}
+.con-ojo{position:relative}
+.con-ojo .campo{padding-right:44px}
+.ojo{position:absolute;right:4px;top:4px;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--muted-foreground)}
+.ojo:hover{background:var(--hover);color:var(--foreground)}
+.ojo svg{width:16px;height:16px}
+
+.boton{margin-top:6px;width:100%;height:40px;border-radius:8px;background:var(--primary);color:var(--primary-foreground);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s}
+.boton:hover{background:var(--primary-hover)}
+.boton[disabled]{cursor:progress;background:var(--primary-hover)}
+.giro{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:giro .7s linear infinite}
+@keyframes giro{to{transform:rotate(1turn)}}
+
+.aviso{border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}
+.aviso-error{background:var(--danger-bg);color:var(--danger-fg)}
+.aviso-alerta{background:var(--alerta-bg);color:var(--alerta-fg)}
+.debajo{margin-top:24px;text-align:center;font-size:13px;color:var(--muted-foreground);display:grid;gap:8px;justify-items:center}
+
+.pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;font-size:12px;color:var(--muted-foreground);padding-top:8px}
+.pie .enlace{font-size:12px}
+
+/* Panel de marca */
+.lado-marca{position:relative;overflow:hidden;border-radius:12px;background:var(--panel);border:1px solid var(--border);isolation:isolate}
+.lado-marca canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.chips{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chip{font:500 11px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:7px 9px;border-radius:6px;background:var(--card);border:1px solid var(--border)}
+.tarjeta{position:absolute;left:24px;right:24px;bottom:24px;max-width:460px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:var(--elev)}
+.tarjeta h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.tarjeta p{margin-top:10px;color:var(--muted-foreground);font-size:14px;text-wrap:pretty}
+.datos{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.datos li{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel)}
+.datos svg{width:13px;height:13px;color:var(--muted-foreground)}
+
+/* Controles de la plantilla: no forman parte del diseño */
+.plantilla{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100vw - 16px);overflow-x:auto;white-space:nowrap;display:flex;align-items:center;gap:4px;padding:4px;border-radius:10px;background:var(--card);border:1px dashed var(--input);box-shadow:var(--elev);font-size:12px;z-index:10}
+.plantilla span{padding:0 8px;color:var(--muted-foreground)}
+.plantilla button{padding:5px 9px;border-radius:6px;color:var(--muted-foreground)}
+.plantilla button:hover{color:var(--foreground)}
+.plantilla button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+
+.entrada{animation:entrada .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes entrada{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}
+
+@media (max-width:899px){
+  .marco{grid-template-columns:minmax(0,1fr);border:0;margin:0;min-height:100dvh;padding:0}
+  .lado-marca{display:none}
+  .lado-form{padding:12px 20px 72px}
+  .campo,.boton{height:44px}
+  h1{font-size:24px;line-height:30px}
+}
+@media (prefers-reduced-motion:reduce){.entrada,.giro{animation:none}}
+</style>
+</head>
+<body>
+<div class="marco">
+  <section class="lado-form">
+    <header class="barra">
+      <a class="marca" href="/" aria-label="ServiGest, ir al inicio">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 4h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6ZM12 11h16v4H12ZM4 17h16v4H4Z"/></svg>
+        ServiGest
+      </a>
+      <button class="icono-btn" id="tema" type="button" aria-label="Cambiar a tema claro">
+        <svg id="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="ico-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </header>
+
+    <main class="centro">
+      <div class="form entrada">
+        <h1>Iniciar sesión</h1>
+        <p class="sub">Qué bueno verte de nuevo. Entra con tu cuenta de ServiGest.</p>
+
+        <form class="campos" id="form" novalidate>
+          <p id="aviso" class="aviso" role="status" hidden></p>
+          <div>
+            <label class="etiqueta" for="email">Correo electrónico</label>
+            <input class="campo" id="email" name="email" type="email" autocomplete="username" placeholder="nombre@empresa.com" required maxlength="160">
+          </div>
+          <div>
+            <div class="fila-etiqueta">
+              <label class="etiqueta" for="password">Contraseña</label>
+              <a class="enlace" href="/recuperar">Olvidé mi contraseña</a>
+            </div>
+            <div class="con-ojo">
+              <input class="campo" id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+              <button class="ojo" id="ojo" type="button" aria-label="Mostrar contraseña" aria-controls="password" aria-pressed="false">
+                <svg id="ico-ver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="ico-ocultar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="boton" id="entrar" type="submit">Entrar</button>
+        </form>
+
+        <div class="debajo">
+          <p id="sin-cuenta">¿No tienes cuenta? Pídela a tu administrador.</p>
+          <a id="configurar" class="enlace enlace-fuerte" href="/configurar" hidden>Primera vez: crear administrador inicial</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="pie">
+      <span>© 2026 ServiGest</span>
+      <a class="enlace" href="/">Conocer ServiGest</a>
+      <span>Proyecto académico · empresa ficticia</span>
+    </footer>
+  </section>
+
+  <aside class="lado-marca" aria-label="Qué es ServiGest">
+    <canvas id="trama" aria-hidden="true"></canvas>
+    <div class="chips">
+      <span class="chip">Solicitudes · Asignación · Plazos</span>
+      <span class="chip">ServiGest</span>
+    </div>
+    <div class="tarjeta">
+      <h2>Cada solicitud con responsable, estado y plazo</h2>
+      <p>Registra, asigna y cierra el servicio técnico en un solo lugar. Cliente, técnico, coordinador y administrador ven solo lo que les toca.</p>
+      <ul class="datos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>4 roles</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Plazo según la prioridad</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Historial de cada cambio</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<div class="plantilla" role="group" aria-label="Controles de la plantilla">
+  <span>Estado</span>
+  <button type="button" data-estado="normal" aria-pressed="true">Normal</button>
+  <button type="button" data-estado="error">Error</button>
+  <button type="button" data-estado="vencida">Sesión vencida</button>
+  <button type="button" data-estado="primera">Primer arranque</button>
+  <button type="button" data-estado="validando">Validando</button>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const raiz = document.documentElement;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Tema: misma clave y valores que frontend/src/lib/tema.ts
+  function pintarTema() {
+    const oscuro = raiz.classList.contains('dark');
+    $('ico-sol').hidden = !oscuro; $('ico-luna').hidden = oscuro;
+    $('tema').setAttribute('aria-label', oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+  }
+  $('tema').addEventListener('click', () => {
+    const oscuro = raiz.classList.toggle('dark');
+    try { localStorage.setItem('servigest-tema', oscuro ? 'oscuro' : 'claro'); } catch (e) {}
+    pintarTema(); dibujar(2);
+  });
+  pintarTema();
+
+  // Mostrar u ocultar la contraseña
+  $('ojo').addEventListener('click', () => {
+    const ver = $('password').type === 'password';
+    $('password').type = ver ? 'text' : 'password';
+    $('ojo').setAttribute('aria-pressed', String(ver));
+    $('ojo').setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    $('ico-ver').hidden = ver; $('ico-ocultar').hidden = !ver;
+  });
+
+  // Estados de la plantilla (en la app los decide LoginPage)
+  const aviso = $('aviso');
+  function estado(nombre) {
+    document.querySelectorAll('[data-estado]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estado === nombre)));
+    aviso.hidden = true; aviso.className = 'aviso';
+    $('email').removeAttribute('aria-invalid'); $('password').removeAttribute('aria-invalid');
+    $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+    $('configurar').hidden = nombre !== 'primera'; $('sin-cuenta').hidden = nombre === 'primera';
+    if (nombre === 'error') {
+      aviso.hidden = false; aviso.classList.add('aviso-error'); aviso.setAttribute('role', 'alert');
+      aviso.textContent = 'Correo o contraseña incorrectos.';
+      $('email').setAttribute('aria-invalid', 'true'); $('password').setAttribute('aria-invalid', 'true');
+    }
+    if (nombre === 'vencida') {
+      aviso.hidden = false; aviso.classList.add('aviso-alerta'); aviso.setAttribute('role', 'status');
+      aviso.textContent = 'Tu sesión venció. Vuelve a iniciar sesión para continuar.';
+    }
+    if (nombre === 'validando') {
+      $('entrar').disabled = true;
+      $('entrar').innerHTML = '<span class="giro" aria-hidden="true"></span>Validando...';
+    }
+  }
+  document.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () => estado(b.dataset.estado)));
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); estado('validando'); setTimeout(() => estado('error'), 900); });
+
+  // Panel de marca: el símbolo Bloque en trama de puntos, iluminado desde arriba a la izquierda
+  const lienzo = $('trama');
+  const ctx = lienzo.getContext('2d');
+  const prueba = document.createElement('canvas').getContext('2d');
+  const simbolo = new Path2D('M10 4h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6ZM12 11h16v4H12ZM4 17h16v4H4Z');
+  const dentro = (x, y) => prueba.isPointInPath(simbolo, x, y, 'evenodd');
+  let puntos = [];
+
+  function preparar() {
+    const caja = lienzo.getBoundingClientRect();
+    if (!caja.width) return false;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    lienzo.width = caja.width * dpr; lienzo.height = caja.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const paso = 9, lado = Math.min(caja.width * 0.78, caja.height * 0.62);
+    const cx = caja.width * 0.52, cy = caja.height * 0.36;
+    const ox = cx - lado / 2, oy = cy - lado / 2;
+    const diag = Math.hypot(caja.width, caja.height);
+    puntos = [];
+    for (let y = paso / 2; y < caja.height; y += paso) {
+      for (let x = paso / 2; x < caja.width; x += paso) {
+        const lx = (x - ox) / lado * 32, ly = (y - oy) / lado * 32;
+        // Luz desde arriba a la izquierda: los puntos crecen hacia esa esquina del símbolo
+        const luz = 1 - Math.min(1, Math.hypot(lx - 2, ly - 2) / 40);
+        let r, a;
+        if (dentro(lx, ly)) { r = paso * (0.2 + 0.26 * luz); a = 0.55 + 0.45 * luz; }
+        else if (dentro(lx - 1.1, ly - 1.1)) { r = paso * 0.16; a = 0.32; } // canto: da volumen
+        else { r = paso * 0.07; a = 0.18 * (1 - Math.min(1, Math.hypot(x - cx, y - cy) / (diag * 0.6))); }
+        puntos.push({ x, y, r, a, d: Math.hypot(x - cx, y - cy) / diag });
+      }
+    }
+    return true;
+  }
+
+  function dibujar(t) {
+    const caja = lienzo.getBoundingClientRect();
+    ctx.clearRect(0, 0, caja.width, caja.height);
+    const rgb = getComputedStyle(raiz).getPropertyValue('--dot').trim();
+    for (const p of puntos) {
+      const k = Math.max(0, Math.min(1, (t - p.d * 0.9) / 0.5));
+      const e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k); // salida exponencial
+      if (e <= 0 || p.a <= 0.01) continue;
+      ctx.fillStyle = `rgba(${rgb},${p.a * e})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * e), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function animar() {
+    if (!preparar()) return;
+    if (reducido) return dibujar(2);
+    const inicio = performance.now();
+    const cuadro = (ahora) => { const t = (ahora - inicio) / 1200; dibujar(t); if (t < 1.5) requestAnimationFrame(cuadro); };
+    requestAnimationFrame(cuadro);
+  }
+  let espera;
+  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (preparar()) dibujar(2); }, 120); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(animar);
+})();
+</script>
+</body>
+</html>

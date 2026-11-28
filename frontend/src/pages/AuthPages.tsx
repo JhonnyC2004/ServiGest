@@ -1,15 +1,18 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { ApiRequestError, apiRequest } from '@/api/admin';
 import { useAuth, type AuthSession, type UserRole } from '@/auth/AuthContext';
 import BotonTema from '@/components/BotonTema';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
+import PanelMarca from '@/components/PanelMarca';
 
-const fieldClass = 'campo mt-1';
+const fieldClass = 'campo mt-1 h-10 px-3 text-sm';
 const labelClass = 'block text-sm font-medium';
 const linkClass = 'block w-fit rounded-sm text-sm text-accent-text hover:underline max-md:py-2';
-const primaryClass = 'h-10 w-full md:h-9';
+const quietLinkClass = 'rounded-sm text-muted-foreground underline-offset-3 transition-colors hover:text-foreground hover:underline';
+const primaryClass = 'h-10 w-full';
 const hintClass = 'mt-1 block text-xs font-normal text-muted-foreground';
 const passwordRule = 'Mínimo 8 caracteres, con una letra y un número.';
 
@@ -20,23 +23,36 @@ const rolResumen: Record<UserRole, string> = {
   cliente: 'Entras como cliente: registras solicitudes, sigues su estado y respondes cuando te piden información.',
 };
 
+// Dos paneles dentro de un marco (plantilla en docs/ux/rediseno/login.html).
 function AuthLayout({ title, description, children, wide = false }: { title: string; description: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-4 py-16">
-      <div className="fixed top-3 right-3"><BotonTema /></div>
-      <div className={`w-full ${wide ? 'max-w-[420px]' : 'max-w-[360px]'}`}>
-        <div className="mb-8 flex items-center gap-2 text-sm font-semibold">
-          <Logo className="size-5" />
-          ServiGest
+    <div className="min-h-dvh bg-background lg:p-4">
+      <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:rounded-2xl lg:border lg:p-2">
+        <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-6 lg:pt-4 lg:pb-3">
+          <div className="flex h-9 items-center justify-between">
+            <Link to="/" className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight">
+              <Logo className="size-5" />
+              ServiGest
+            </Link>
+            <BotonTema />
+          </div>
+          <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center py-10">
+            {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
+            <div key={title} className={`tab-panel-enter w-full ${wide ? 'max-w-[420px]' : 'max-w-[400px]'}`}>
+              <h1 className="text-center text-2xl leading-8 font-semibold tracking-tight text-balance md:text-[28px] md:leading-[34px]">{title}</h1>
+              <p className="mt-2 mb-8 text-center text-sm text-pretty text-muted-foreground">{description}</p>
+              {children}
+            </div>
+          </main>
+          <footer className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 pt-2 text-xs text-muted-foreground">
+            <span>© 2026 ServiGest</span>
+            <Link to="/" className={quietLinkClass}>Conocer ServiGest</Link>
+            <span>Proyecto académico · empresa ficticia</span>
+          </footer>
         </div>
-        {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
-        <div key={title} className="tab-panel-enter">
-          <h1 className="text-[20px] leading-7 font-semibold tracking-tight text-balance">{title}</h1>
-          <p className="mt-1 mb-6 text-sm text-pretty text-muted-foreground">{description}</p>
-          {children}
-        </div>
+        <PanelMarca />
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -58,6 +74,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [setupRequired, setSetupRequired] = useState(false);
   const [setupStatusError, setSetupStatusError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const notice = typeof location.state?.notice === 'string' ? location.state.notice : '';
 
   useEffect(() => {
@@ -89,19 +106,33 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Iniciar sesión" description="Ingresa con tu cuenta de ServiGest.">
-      <form className="space-y-4" onSubmit={submit}>
+    <AuthLayout title="Iniciar sesión" description="Qué bueno verte de nuevo. Entra con tu cuenta de ServiGest.">
+      <form className="space-y-[18px]" onSubmit={submit}>
         {notice && <p role="status" className="aviso aviso-alerta">{notice}</p>}
         {error && <p role="alert" className="aviso aviso-error">{error}</p>}
-        <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="username" required maxLength={160} /></label>
-        <label className={labelClass}>Contraseña<input className={fieldClass} name="password" type="password" autoComplete="current-password" required /></label>
-        <Button type="submit" className={primaryClass} disabled={busy}>{busy ? 'Validando...' : 'Entrar'}</Button>
-        <div className="space-y-1 pt-1">
-          <Link className={linkClass} to="/recuperar">Olvidé mi contraseña</Link>
-          {setupRequired && <Link className={linkClass} to="/configurar">Primera vez: crear administrador inicial</Link>}
+        <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="username" placeholder="nombre@empresa.com" required maxLength={160} aria-invalid={Boolean(error) || undefined} /></label>
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="login-password" className={labelClass}>Contraseña</label>
+            <Link className={`${quietLinkClass} text-[13px] max-md:py-2`} to="/recuperar">Olvidé mi contraseña</Link>
+          </div>
+          <div className="relative mt-1">
+            <input id="login-password" className="campo h-10 pr-11 pl-3 text-sm" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Tu contraseña" required aria-invalid={Boolean(error) || undefined} />
+            {/* Nombre como texto oculto y no como aria-label: así getByLabel('Contraseña') sigue encontrando solo el campo. */}
+            <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)} className="absolute top-1 right-1 grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+              {showPassword ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+              <span className="sr-only">Mostrar contraseña</span>
+            </button>
+          </div>
         </div>
-        {setupStatusError && <p role="status" className="text-sm text-muted-foreground">{setupStatusError}</p>}
+        <Button type="submit" className={`${primaryClass} mt-1.5`} disabled={busy}>{busy ? 'Validando...' : 'Entrar'}</Button>
       </form>
+      <div className="mt-6 grid justify-items-center gap-2 text-center text-[13px] text-muted-foreground">
+        {setupRequired
+          ? <Link className="rounded-sm font-medium text-foreground underline decoration-input underline-offset-3 hover:decoration-current max-md:py-2" to="/configurar">Primera vez: crear administrador inicial</Link>
+          : <p>¿No tienes cuenta? Pídela a tu administrador.</p>}
+        {setupStatusError && <p role="status">{setupStatusError}</p>}
+      </div>
     </AuthLayout>
   );
 }
