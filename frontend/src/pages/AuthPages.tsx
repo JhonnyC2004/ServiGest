@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { CircleAlert, CornerDownLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { ApiRequestError, apiRequest } from '@/api/admin';
 import { useAuth, type AuthSession, type UserRole } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -68,6 +68,9 @@ export function LoginPage() {
   const [setupRequired, setSetupRequired] = useState(false);
   const [setupStatusError, setSetupStatusError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const detectCapsLock = (event: KeyboardEvent<HTMLInputElement>) => setCapsLock(event.getModifierState('CapsLock'));
   const notice = typeof location.state?.notice === 'string' ? location.state.notice : '';
 
   useEffect(() => {
@@ -93,6 +96,9 @@ export function LoginPage() {
       navigate(destination, { replace: true });
     } catch (loginError) {
       setError(getErrorMessage(loginError));
+      // Lo habitual es haber fallado la clave: queda seleccionada para escribirla de nuevo sin borrar.
+      passwordRef.current?.focus();
+      passwordRef.current?.select();
     } finally {
       setBusy(false);
     }
@@ -102,23 +108,29 @@ export function LoginPage() {
     <AuthLayout title="Iniciar sesión">
       <form className="space-y-[18px]" onSubmit={submit}>
         {notice && <p role="status" className="aviso aviso-alerta">{notice}</p>}
-        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
-        <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="username" placeholder="nombre@empresa.com" required maxLength={160} aria-invalid={Boolean(error) || undefined} /></label>
+        {error && <p role="alert" className="aviso aviso-error flex items-start gap-2"><CircleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />{error}</p>}
+        <label className={labelClass}>Correo electrónico<input className={fieldClass} name="email" type="email" autoComplete="username" placeholder="nombre@empresa.com" autoFocus required maxLength={160} aria-invalid={Boolean(error) || undefined} /></label>
         <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="login-password" className={labelClass}>Contraseña</label>
-            <Link className={`${quietLinkClass} text-[13px] max-md:py-2`} to="/recuperar">Olvidé mi contraseña</Link>
-          </div>
-          <div className="relative mt-1">
-            <input id="login-password" className="campo h-10 pr-11 pl-3 text-sm" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Tu contraseña" required aria-invalid={Boolean(error) || undefined} />
+          {/* El enlace va después del campo en el código para que Tab pase del correo a la contraseña; la rejilla lo sube junto a la etiqueta. */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+            <label htmlFor="login-password" className={`${labelClass} col-start-1 row-start-1`}>Contraseña</label>
+          <div className="relative col-span-2 row-start-2 mt-1">
+            <input ref={passwordRef} id="login-password" onKeyDown={detectCapsLock} onKeyUp={detectCapsLock} onBlur={() => setCapsLock(false)} className="campo h-10 pr-11 pl-3 text-sm" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Tu contraseña" required aria-invalid={Boolean(error) || undefined} />
             {/* Nombre como texto oculto y no como aria-label: así getByLabel('Contraseña') sigue encontrando solo el campo. */}
             <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)} className="absolute top-1 right-1 grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
               {showPassword ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
               <span className="sr-only">Mostrar contraseña</span>
             </button>
           </div>
+            <Link className={`${quietLinkClass} col-start-2 row-start-1 text-[13px] max-md:py-2`} to="/recuperar">Olvidé mi contraseña</Link>
+          </div>
+          {capsLock && <p role="status" className="mt-1.5 text-xs text-[var(--tone-warning-fg)]">Bloq Mayús está activado.</p>}
         </div>
-        <Button type="submit" className={`${primaryClass} mt-1.5`} disabled={busy}>{busy ? 'Validando...' : 'Entrar'}</Button>
+        <Button type="submit" className={`${primaryClass} mt-1.5`} disabled={busy}>
+          {busy
+            ? <><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Validando...</>
+            : <>Entrar<CornerDownLeft className="size-3.5 opacity-50 max-md:hidden" aria-hidden="true" /></>}
+        </Button>
       </form>
       <div className="mt-6 grid justify-items-center gap-2 text-center text-[13px] text-muted-foreground">
         {setupRequired
