@@ -11,7 +11,7 @@ import { ESTADOS, PLAZOS, fechaHora, tonoPrioridad } from '@/lib/solicitudes';
 const LIMITE = 10;
 // .campo fija width:100%; el ancho lo pone cada <label>.
 const fecha = 'flex w-44 items-center gap-2 text-xs text-muted-foreground max-md:w-full';
-const celda = 'whitespace-nowrap px-3';
+const celda = 'whitespace-nowrap px-2.5';
 const TITULOS = { cliente: 'Mis solicitudes', tecnico: 'Asignadas a mí', coordinador: 'Solicitudes', admin: 'Solicitudes' };
 const vacio = { q: '', estado: '', desde: '', hasta: '' };
 
@@ -141,8 +141,8 @@ function SolicitudesPage() {
                   {items.map((s) => (
                     <tr key={s.id} className="h-9 hover:bg-accent/50">
                       <td className={`${celda} font-mono text-xs`}><Link className="text-accent-text hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link></td>
-                      <td className={`${celda} max-w-80 truncate`}><span className="font-medium">{s.equipo}</span><span className="ml-2 text-muted-foreground">{s.categoria.nombre} · {s.sede.nombre}</span></td>
-                      {rol !== 'cliente' && <td className={`${celda} max-w-48 truncate`}>{s.cliente.razonSocial}</td>}
+                      <td className={`${celda} max-w-44 truncate`}><span className="font-medium">{s.equipo}</span><span className="ml-2 text-muted-foreground">{s.categoria.nombre} · {s.sede.nombre}</span></td>
+                      {rol !== 'cliente' && <td className={`${celda} max-w-36 truncate`}>{s.cliente.razonSocial}</td>}
                       <td className={celda}><Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora></td>
                       <td className={celda}><Pildora tono={tonoPrioridad(s.prioridad)}>{s.prioridad}</Pildora></td>
                       <td className={celda}>
