@@ -8,7 +8,7 @@ describe('App', () => {
   it('muestra la presentación pública en la raíz cuando no existe una sesión', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ninguna solicitud se queda sin dueño.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Servicio técnico sin cabos sueltos' })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Iniciar sesión' }).length).toBeGreaterThan(0);
   });
 

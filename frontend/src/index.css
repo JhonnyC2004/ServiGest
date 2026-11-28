@@ -254,3 +254,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 56px; }
   .landing-entrada { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Página pública: paleta monocroma */
+.landing { --background: #FFFFFF; --surface: #FAFAFA; --card: #FFFFFF; --border: #0000001F; --muted-foreground: #5C5C5C; --faint: #6B6B6B; }
+.dark .landing { --background: #000000; --surface: #050505; --card: #0A0A0A; --border: #FFFFFF1F; --secondary: #FFFFFF1A; --muted-foreground: #A1A1A1; --faint: #8A8A8A; }
+/* Titular: blanco arriba que cae a gris, como en la referencia */
+.landing-titular { background: linear-gradient(180deg, var(--foreground) 35%, color-mix(in srgb, var(--foreground) 62%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Haz de luz diagonal detrás del hero, solo en oscuro */
+.dark .landing-hero::before {
+  content: ""; position: absolute; inset: 0 -20vw; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 78% 30%, #FFFFFF14, transparent 70%),
+    linear-gradient(168deg, transparent 58%, #FFFFFF0F 66%, transparent 76%);
+}
+.landing-hero { isolation: isolate; }

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
-import { Button } from '@/components/ui/button';
 import { ESTADOS } from '@/lib/solicitudes';
 
 // Todo lo que se ve aquí es contenido de demostración o reglas reales del sistema
@@ -38,13 +37,16 @@ const ROLES = [
   { rol: 'Administrador', que: 'Crea usuarios, clientes y sedes, técnicos, catálogos y los plazos por prioridad.' },
 ];
 
-const titular = 'font-display font-light tracking-[-0.02em] text-balance';
-const seccion = 'mx-auto max-w-5xl px-5 py-20 md:px-8 md:py-28';
+const titular = 'font-display font-normal tracking-[-0.02em] text-balance';
+// Botones de la página pública: gris translúcido con borde fino.
+const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground/15 bg-foreground/10 px-5 text-md font-semibold text-foreground transition-colors duration-150 hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground/15 bg-foreground/10 px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const seccion = 'mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28';
 
 function Marca() {
   return (
     <span className="flex items-center gap-2 text-sm font-semibold">
-      <span aria-hidden="true" className="grid size-5 place-items-center rounded-[5px] bg-primary text-[11px] font-bold text-primary-foreground">S</span>
+      <span aria-hidden="true" className="grid size-5 place-items-center rounded-[5px] bg-foreground text-[11px] font-bold text-background">S</span>
       ServiGest
     </span>
   );
@@ -87,9 +89,9 @@ function VistaSolicitud() {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen">
+    <div className="landing min-h-screen bg-background">
       <header className="sticky top-0 z-20 border-b border-transparent bg-background/85 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 md:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
           <Link to="/" aria-label="ServiGest, inicio"><Marca /></Link>
           <nav aria-label="Secciones" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a className="transition-colors hover:text-foreground" href="#flujo">Flujo</a>
@@ -99,26 +101,25 @@ export default function LandingPage() {
           </nav>
           <div className="flex items-center gap-2">
             <BotonTema />
-            <Button asChild size="sm" variant="outline"><Link to="/login">Iniciar sesión</Link></Button>
+            <Link className={botonNav} to="/login">Iniciar sesión</Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-5xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 md:pt-24 md:pb-28 lg:grid-cols-[1.05fr_1fr]">
+        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[1.15fr_1fr] lg:py-16">
           <div className="landing-entrada">
-            <h1 className={`${titular} text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]`}>Ninguna solicitud se queda sin dueño.</h1>
-            <p className="mt-6 max-w-[46ch] text-md leading-6 text-muted-foreground">
-              ServiGest lleva cada solicitud de servicio técnico desde el registro hasta el cierre: quién la tiene, en qué estado está y cuánto falta para que venza.
+            <h1 className={`${titular} landing-titular text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[4.5rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
+            <p className="mt-6 max-w-[44ch] text-lg leading-7 text-muted-foreground">
+              Cada solicitud con responsable, estado y plazo. Del registro al cierre, sin perder ninguna.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button asChild size="lg"><Link to="/login">Iniciar sesión</Link></Button>
-              <a href="#flujo" className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              <Link className={boton} to="/login">Iniciar sesión</Link>
+              <a href="#flujo" className="group inline-flex items-center gap-1.5 text-md font-semibold text-muted-foreground transition-colors hover:text-foreground">
                 Ver cómo funciona
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
-            <p className="mt-6 text-xs text-faint">Las cuentas las crea el administrador. No hay registro público.</p>
           </div>
           <VistaSolicitud />
         </section>
@@ -127,7 +128,7 @@ export default function LandingPage() {
           <div className={seccion}>
             <h2 className={`${titular} max-w-[18ch] text-4xl leading-[1.1] md:text-5xl`}>Seis estados, y en cada uno se sabe a quién le toca.</h2>
             <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground">
-              El sistema solo ofrece los cambios válidos para el estado y el rol. Cada cambio queda en el historial con quién, cuándo y por qué.
+              Solo se ofrecen los cambios válidos, y cada uno queda en el historial.
             </p>
             <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {FLUJO.map((p) => (
@@ -138,9 +139,6 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-10 max-w-[70ch] text-sm leading-5 text-muted-foreground">
-              Además: una solicitud registrada o aprobada puede cancelarse con un motivo, y una cerrada puede reabrirse con una justificación que queda auditada.
-            </p>
           </div>
         </section>
 
@@ -149,7 +147,7 @@ export default function LandingPage() {
             <div>
               <h2 className={`${titular} text-4xl leading-[1.1] md:text-5xl`}>Asignar no es elegir un nombre de una lista.</h2>
               <p className="mt-5 max-w-[52ch] text-md leading-6 text-muted-foreground">
-                Un técnico solo puede recibir una solicitud si cumple tres condiciones. La pantalla lo muestra antes de confirmar y el servidor lo vuelve a validar.
+                Un técnico solo recibe una solicitud si cumple tres condiciones.
               </p>
               <ul className="mt-8 space-y-3 text-sm">
                 {['Tiene la especialidad que exige la categoría.', 'Está disponible.', 'Su carga de solicitudes activas está por debajo del máximo.'].map((t) => (
@@ -191,7 +189,7 @@ export default function LandingPage() {
           <div className={seccion}>
             <h2 className={`${titular} max-w-[20ch] text-4xl leading-[1.1] md:text-5xl`}>El plazo empieza a correr al registrar, no al asignar.</h2>
             <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground">
-              La prioridad fija las horas. Cuando queda menos del 20 % del plazo, la solicitud pasa a «Por vencer». El reloj no se detiene mientras se espera información del cliente.
+              La prioridad fija las horas. Con menos del 20 % restante, pasa a «Por vencer».
             </p>
             <div className="mt-10 overflow-x-auto">
               <table className="w-full min-w-[420px] text-left text-sm">
@@ -234,15 +232,16 @@ export default function LandingPage() {
         <section className="border-t">
           <div className={`${seccion} text-center`}>
             <h2 className={`${titular} mx-auto max-w-[16ch] text-4xl leading-[1.1] md:text-6xl`}>Entra con la cuenta que te dieron.</h2>
+            <p className="mt-4 text-sm text-muted-foreground">Las cuentas las crea el administrador. No hay registro público.</p>
             <div className="mt-8 flex justify-center">
-              <Button asChild size="lg"><Link to="/login">Iniciar sesión</Link></Button>
+              <Link className={boton} to="/login">Iniciar sesión</Link>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground md:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground md:px-8">
           <Marca />
           <p>Proyecto integrador de Desarrollo de Aplicaciones Web Avanzado · Universidad de Guayaquil, 2026. ServiGest es una empresa ficticia.</p>
         </div>
