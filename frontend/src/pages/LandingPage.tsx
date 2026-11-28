@@ -3,6 +3,7 @@ import { ArrowRight, Check, Minus } from 'lucide-react';
 import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
 import { ESTADOS } from '@/lib/solicitudes';
+import Logo from '@/components/Logo';
 
 // Todo lo que se ve aquí es contenido de demostración o reglas reales del sistema
 // (docs/tecnico/03-estados-y-reglas.md). No hay métricas ni clientes inventados.
@@ -46,7 +47,7 @@ const seccion = 'mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28';
 function Marca() {
   return (
     <span className="flex items-center gap-2 text-sm font-semibold">
-      <span aria-hidden="true" className="grid size-5 place-items-center rounded-[5px] bg-foreground text-[11px] font-bold text-background">S</span>
+      <Logo className="size-5" />
       ServiGest
     </span>
   );

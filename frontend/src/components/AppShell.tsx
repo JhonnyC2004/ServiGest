@@ -4,6 +4,7 @@ import { Building2, ChartColumn, CircleUser, ClipboardList, Gauge, House, LogOut
 import { useAuth } from '@/auth/AuthContext';
 import BotonTema from '@/components/BotonTema';
 import Campana from '@/components/Campana';
+import Logo from '@/components/Logo';
 
 const ROLES = { admin: 'Administrador', coordinador: 'Coordinador', tecnico: 'Técnico', cliente: 'Cliente' } as const;
 
@@ -49,7 +50,7 @@ export default function AppShell() {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-200 ease-out motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:w-auto md:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex h-12 items-center justify-between px-4">
           <Link className="flex items-center gap-2 text-sm font-semibold" to="/inicio">
-            <span aria-hidden="true" className="grid size-5 place-items-center rounded-[5px] bg-primary text-[11px] font-bold text-primary-foreground">S</span>
+            <Logo className="size-5" />
             ServiGest
           </Link>
           <button type="button" aria-label="Cerrar menú" className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent md:hidden" onClick={() => setMenu(false)}>

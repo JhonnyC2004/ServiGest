@@ -4,6 +4,7 @@ import { ApiRequestError, apiRequest } from '@/api/admin';
 import { useAuth, type AuthSession, type UserRole } from '@/auth/AuthContext';
 import BotonTema from '@/components/BotonTema';
 import { Button } from '@/components/ui/button';
+import Logo from '@/components/Logo';
 
 const fieldClass = 'campo mt-1';
 const labelClass = 'block text-sm font-medium';
@@ -25,7 +26,7 @@ function AuthLayout({ title, description, children, wide = false }: { title: str
       <div className="fixed top-3 right-3"><BotonTema /></div>
       <div className={`w-full ${wide ? 'max-w-[420px]' : 'max-w-[360px]'}`}>
         <div className="mb-8 flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden="true" className="grid size-5 place-items-center rounded-[5px] bg-primary text-[11px] font-bold text-primary-foreground">S</span>
+          <Logo className="size-5" />
           ServiGest
         </div>
         {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
