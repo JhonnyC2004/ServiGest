@@ -189,7 +189,6 @@ export default function LandingPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-4 text-xs text-faint">Valores iniciales. El administrador puede cambiarlos.</p>
           </div>
         </section>
 
