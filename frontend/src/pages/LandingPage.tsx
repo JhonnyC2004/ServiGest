@@ -53,38 +53,15 @@ function Marca() {
   );
 }
 
-// Vista reducida del detalle real de una solicitud; decorativa para lectores de pantalla.
-function VistaSolicitud() {
+// Ilustración propia guardada como máscara: las líneas toman el color del texto,
+// negras en el tema claro y claras en el oscuro, y el papel queda transparente.
+function Ilustracion() {
   return (
-    <div aria-hidden="true" className="landing-entrada rounded-xl border bg-card shadow-[var(--elev)] [animation-delay:120ms]">
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
-        <span className="font-mono text-xs text-muted-foreground">SOL-2026-000029</span>
-        <Pildora tono="review">Pendiente de información</Pildora>
-        <Pildora tono="warning">Por vencer</Pildora>
-      </div>
-      <div className="space-y-4 px-4 py-4">
-        <p className="text-md font-semibold">Split del cuarto de servidores</p>
-        <dl className="grid grid-cols-[88px_1fr] gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Prioridad</dt><dd>Media · 24 h</dd>
-          <dt className="text-muted-foreground">Técnico</dt><dd>Jorge Villacís</dd>
-          <dt className="text-muted-foreground">Sede</dt><dd>Consultorios Samborondón</dd>
-        </dl>
-        <div>
-          <div className="flex items-baseline justify-between text-xs">
-            <span className="text-muted-foreground">Plazo</span>
-            <span className="tnum font-medium text-[var(--tone-warning-fg)]">quedan 3 h 12</span>
-          </div>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full w-[87%] rounded-full bg-[var(--tone-warning-dot)]" />
-          </div>
-        </div>
-        <ol className="space-y-2.5 border-t pt-4 text-sm">
-          <li className="flex gap-2.5"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--tone-review-dot)]" /><span><span className="font-medium">En proceso → Pendiente de información</span><span className="block text-xs text-muted-foreground">Jorge Villacís · Se necesita el número de serie y una foto de la etiqueta.</span></span></li>
-          <li className="flex gap-2.5"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--tone-neutral-dot)]" /><span><span className="font-medium">Asignada → En proceso</span><span className="block text-xs text-muted-foreground">Jorge Villacís</span></span></li>
-        </ol>
-      </div>
-      <p className="border-t px-4 py-2 text-xs text-faint">Datos de demostración</p>
-    </div>
+    <div
+      role="img"
+      aria-label="Ilustración: un técnico en scooter, con su caja de herramientas, un router y un cable, va por una calle con palmeras hacia la siguiente solicitud."
+      className="landing-entrada aspect-[1122/767] w-full bg-foreground [animation-delay:120ms] [mask-image:url(/ilustraciones/tecnico-en-camino.png)] [mask-size:100%_100%] dark:opacity-90"
+    />
   );
 }
 
@@ -108,7 +85,7 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[1.15fr_1fr] lg:py-16">
+        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:py-16">
           <div className="landing-entrada">
             <h1 className={`${titular} landing-titular text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[4.5rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
             <p className="mt-6 max-w-[44ch] text-lg leading-7 text-muted-foreground">
@@ -122,7 +99,7 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <VistaSolicitud />
+          <Ilustracion />
         </section>
 
         <section id="flujo" className="border-t">
