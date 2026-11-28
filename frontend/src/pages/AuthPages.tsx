@@ -24,7 +24,7 @@ const rolResumen: Record<UserRole, string> = {
 };
 
 // Dos paneles dentro de un marco (plantilla en docs/ux/rediseno/login.html).
-function AuthLayout({ title, description, children, wide = false }: { title: string; description: ReactNode; children: ReactNode; wide?: boolean }) {
+function AuthLayout({ title, description, children, wide = false }: { title: string; description?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
     <div className="min-h-dvh bg-background lg:p-4">
       <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:rounded-2xl lg:border lg:p-2">
@@ -40,15 +40,10 @@ function AuthLayout({ title, description, children, wide = false }: { title: str
             {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
             <div key={title} className={`tab-panel-enter w-full ${wide ? 'max-w-[420px]' : 'max-w-[400px]'}`}>
               <h1 className="text-center text-2xl leading-8 font-semibold tracking-tight text-balance md:text-[28px] md:leading-[34px]">{title}</h1>
-              <p className="mt-2 mb-8 text-center text-sm text-pretty text-muted-foreground">{description}</p>
+              {description ? <p className="mt-2 mb-8 text-center text-sm text-pretty text-muted-foreground">{description}</p> : <div className="mb-8" />}
               {children}
             </div>
           </main>
-          <footer className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 pt-2 text-xs text-muted-foreground">
-            <span>© 2026 ServiGest</span>
-            <Link to="/" className={quietLinkClass}>Conocer ServiGest</Link>
-            <span>Proyecto académico · empresa ficticia</span>
-          </footer>
         </div>
         <PanelMarca />
       </div>
@@ -106,7 +101,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Iniciar sesión" description="Qué bueno verte de nuevo. Entra con tu cuenta de ServiGest.">
+    <AuthLayout title="Iniciar sesión">
       <form className="space-y-[18px]" onSubmit={submit}>
         {notice && <p role="status" className="aviso aviso-alerta">{notice}</p>}
         {error && <p role="alert" className="aviso aviso-error">{error}</p>}
