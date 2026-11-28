@@ -184,7 +184,7 @@ export default function PanelMarca() {
   }, []);
 
   return (
-    <aside ref={panel} aria-label="Qué es ServiGest" className="relative isolate hidden overflow-hidden rounded-xl border bg-muted lg:block dark:bg-card">
+    <aside ref={panel} aria-label="Qué es ServiGest" className="relative isolate hidden overflow-hidden border-l bg-muted lg:block dark:bg-card">
       <canvas ref={ref} aria-hidden="true" className="absolute inset-0 -z-10 size-full" />
       <div ref={tarjeta} className="absolute bottom-6 left-6 max-w-[min(380px,calc(100%-3rem))] rounded-[14px] border bg-background px-5 py-4 shadow-[var(--elev)]">
         <h2 className="text-lg leading-6 font-semibold tracking-tight text-balance">Cada solicitud con responsable, estado y plazo</h2>

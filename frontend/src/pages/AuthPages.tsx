@@ -25,9 +25,9 @@ const rolResumen: Record<UserRole, string> = {
 // Dos paneles dentro de un marco (plantilla en docs/ux/rediseno/login.html).
 function AuthLayout({ title, description, children, wide = false }: { title: string; description?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <div className="min-h-dvh bg-background lg:p-4">
-      <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:rounded-2xl lg:border lg:p-2">
-        <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-6 lg:pt-4 lg:pb-3">
+    <div className="min-h-dvh bg-background">
+      <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+        <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-8 lg:pt-6 lg:pb-6">
           <div className="flex h-9 items-center">
             <Link to="/" className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight">
               <Logo className="size-5" />
