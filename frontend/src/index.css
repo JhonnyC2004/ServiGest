@@ -9,6 +9,8 @@
 @theme inline {
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Geist Mono", ui-monospace, monospace;
+    /* Solo titulares de la página pública */
+    --font-display: "Newsreader", Georgia, serif;
 
     /* Escala tipográfica (sección 3) */
     --text-xs: 12px;
@@ -188,6 +190,8 @@ html { font-feature-settings: "cv11", "ss01"; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 table, .tnum { font-variant-numeric: tabular-nums; }
 
+/* En la capa components para que las utilidades de Tailwind puedan ajustarlos */
+@layer components {
 /* Avisos en línea: sustituyen a bg-red-50 / bg-green-50 / bg-amber-50, que no se adaptaban al tema oscuro */
 .aviso { border-radius: var(--radius); padding: 8px 12px; font-size: 13px; line-height: 20px; }
 .aviso-error { background: var(--tone-danger-bg); color: var(--tone-danger-fg); }
@@ -206,6 +210,7 @@ textarea.campo { height: auto; padding: 8px 10px; line-height: 20px; }
 .campo:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent); }
 .campo:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 767px) { .campo:not(textarea) { height: 36px; } }
+}
 
 @keyframes view-enter {
   from {
@@ -236,4 +241,16 @@ textarea.campo { height: auto; padding: 8px 10px; line-height: 20px; }
   .tab-transition-indicator {
     transition: none;
   }
+}
+
+/* Página pública: una sola entrada, al cargar */
+@keyframes landing-entrada {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.landing-entrada { animation: landing-entrada 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-entrada { animation: none; }
+  html { scroll-behavior: auto; }
 }

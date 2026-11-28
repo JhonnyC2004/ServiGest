@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiRequestError, apiRequest, type ApiList } from '@/api/admin';
 import { useAuth, type UserRole } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Pildora from '@/components/Pildora';
 
 type ManagedUser = {
   id: number;
@@ -16,7 +16,9 @@ type ManagedUser = {
 };
 type UserFormProps = { editing: ManagedUser | null; onSave: (values: object) => Promise<void>; onCancel: () => void };
 
-const fieldClass = 'mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const fieldClass = 'campo mt-1';
+const thClass = 'h-9 px-3 text-xs font-medium text-muted-foreground';
+const tdClass = 'px-3 py-1.5';
 const labelClass = 'block text-sm font-medium';
 
 function errorMessage(error: unknown) {
@@ -177,53 +179,53 @@ export default function UsuariosPage() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><CardTitle>Usuarios y roles</CardTitle><CardDescription className="mt-1">Administra cuentas, vigencia y contraseñas temporales.</CardDescription></div>
-          <Button type="button" variant="outline" onClick={() => setEditing(null)}>Nuevo usuario</Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">Usuarios y roles</h1>
+          <p className="text-sm text-muted-foreground">Administra cuentas, vigencia y contraseñas temporales.</p>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
-        {notice && <p role="status" className="break-all aviso aviso-ok">{notice}</p>}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(19rem,0.7fr)]">
+        <Button type="button" variant="outline" onClick={() => setEditing(null)}>Nuevo usuario</Button>
+      </div>
+      {error && <p role="alert" className="aviso aviso-error">{error}</p>}
+      {notice && <p role="status" className="break-all aviso aviso-ok">{notice}</p>}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0">
-            <form onSubmit={search} className="mb-4 flex flex-wrap gap-2">
+            <form onSubmit={search} className="mb-3 flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="usuarios-search">Buscar usuarios</label>
-              <input id="usuarios-search" className={`${fieldClass} mt-0 min-w-48 flex-1`} placeholder="Buscar por nombre o correo" value={queryInput} onChange={(event) => setQueryInput(event.target.value)} />
+              <input id="usuarios-search" className="campo min-w-48 flex-1" placeholder="Buscar por nombre o correo" value={queryInput} onChange={(event) => setQueryInput(event.target.value)} />
               <label className="sr-only" htmlFor="usuarios-role">Filtrar por rol</label>
-              <select id="usuarios-role" className={`${fieldClass} mt-0 w-auto`} value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
+              <select id="usuarios-role" className="campo w-auto!" value={role} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
                 <option value="">Todos los roles</option>
                 <option value="admin">Administrador</option><option value="coordinador">Coordinador</option>
                 <option value="tecnico">Técnico</option><option value="cliente">Cliente</option>
               </select>
               <label className="sr-only" htmlFor="usuarios-active">Filtrar por estado</label>
-              <select id="usuarios-active" className={`${fieldClass} mt-0 w-auto`} value={active} onChange={(event) => { setActive(event.target.value); setPage(1); }}>
+              <select id="usuarios-active" className="campo w-auto!" value={active} onChange={(event) => { setActive(event.target.value); setPage(1); }}>
                 <option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option>
               </select>
-              <Button type="submit" variant="secondary">Buscar</Button>
+              <Button type="submit" variant="outline">Buscar</Button>
             </form>
             {loading ? <p role="status" className="text-sm text-muted-foreground">Cargando usuarios...</p> : users.length === 0 ? (
-              <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">No hay usuarios para mostrar.</p>
+              <p className="rounded-md border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">No hay usuarios para mostrar.</p>
             ) : (
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="overflow-x-auto rounded-md border">
                 <table className="w-full min-w-[46rem] text-left text-sm">
-                  <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
-                    <tr><th className="px-3 py-3">Cuenta</th><th className="px-3 py-3">Rol / perfil</th><th className="px-3 py-3">Estado</th><th className="px-3 py-3">Acciones</th></tr>
+                  <thead>
+                    <tr className="border-b"><th className={thClass}>Cuenta</th><th className={thClass}>Rol / perfil</th><th className={thClass}>Estado</th><th className={`${thClass} text-right`}>Acciones</th></tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody>
                     {users.map((item) => (
-                      <tr key={item.id}>
-                        <td className="px-3 py-3"><strong>{item.nombre}</strong><div className="text-muted-foreground">{item.email}</div></td>
-                        <td className="px-3 py-3">{item.rol}{item.perfil && <div className="text-xs text-muted-foreground">Perfil vinculado: {item.perfil}</div>}{item.debeCambiarPassword && <div className="text-xs text-amber-700">Debe cambiar contraseña</div>}</td>
-                        <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${item.activo ? 'bg-[var(--tone-success-bg)] text-[var(--tone-success-fg)]' : 'bg-muted text-muted-foreground'}`}>{item.activo ? 'Activo' : 'Inactivo'}</span></td>
-                        <td className="px-3 py-3">
-                          <div className="flex flex-wrap gap-1">
-                            <Button size="sm" type="button" variant="outline" onClick={() => setEditing(item)}>Editar</Button>
-                            <Button size="sm" type="button" variant="ghost" onClick={() => { void resetPassword(item); }}>Restablecer clave</Button>
-                            {item.id !== actor?.id && item.activo && <Button size="sm" type="button" variant="ghost" className="text-destructive" onClick={() => { void deactivate(item); }}>Desactivar</Button>}
-                            {item.id !== actor?.id && !item.activo && <Button size="sm" type="button" variant="ghost" onClick={() => { void toggleActive(item); }}>Reactivar</Button>}
+                      <tr key={item.id} className="h-9 border-b last:border-0 transition-colors hover:bg-accent/50">
+                        <td className={tdClass}><span className="font-medium">{item.nombre}</span><span className="ml-2 text-muted-foreground">{item.email}</span></td>
+                        <td className={tdClass}>{item.rol}{item.perfil && <span className="ml-2 text-xs text-muted-foreground">Perfil vinculado: {item.perfil}</span>}{item.debeCambiarPassword && <span className="ml-2 text-xs text-[var(--tone-warning-fg)]">Debe cambiar contraseña</span>}</td>
+                        <td className={tdClass}><Pildora tono={item.activo ? 'success' : 'neutral'}>{item.activo ? 'Activo' : 'Inactivo'}</Pildora></td>
+                        <td className={tdClass}>
+                          <div className="flex justify-end gap-0.5">
+                            <Button size="sm" type="button" variant="ghost" className="px-2 max-md:h-9" onClick={() => setEditing(item)}>Editar</Button>
+                            <Button size="sm" type="button" variant="ghost" className="px-2 text-muted-foreground max-md:h-9" onClick={() => { void resetPassword(item); }}>Restablecer clave</Button>
+                            {item.id !== actor?.id && item.activo && <Button size="sm" type="button" variant="ghost" className="px-2 text-[var(--tone-danger-fg)] max-md:h-9" onClick={() => { void deactivate(item); }}>Desactivar</Button>}
+                            {item.id !== actor?.id && !item.activo && <Button size="sm" type="button" variant="ghost" className="px-2 max-md:h-9" onClick={() => { void toggleActive(item); }}>Reactivar</Button>}
                           </div>
                         </td>
                       </tr>
@@ -232,23 +234,22 @@ export default function UsuariosPage() {
                 </table>
               </div>
             )}
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">{total} usuario(s)</span>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <span className="tnum text-xs text-muted-foreground">{total} usuario(s)</span>
               <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
-                <span className="text-sm">Página {page}</span>
-                <Button type="button" variant="outline" disabled={page * 10 >= total || loading} onClick={() => setPage((value) => value + 1)}>Siguiente</Button>
+                <Button type="button" variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
+                <span className="tnum text-xs text-muted-foreground">Página {page}</span>
+                <Button type="button" variant="outline" size="sm" disabled={page * 10 >= total || loading} onClick={() => setPage((value) => value + 1)}>Siguiente</Button>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border bg-muted/30 p-4">
-            <h2 className="mb-4 font-semibold">{editing ? 'Editar usuario' : 'Crear usuario'}</h2>
+          <div className="border-t pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+            <h2 className="mb-3 text-sm font-semibold">{editing ? 'Editar usuario' : 'Crear usuario'}</h2>
             <UserForm key={editing?.id ?? 'new-user'} editing={editing} onSave={save} onCancel={() => { setEditing(null); setError(''); }} />
             {busy && <p className="mt-3 text-sm text-muted-foreground" role="status">Guardando...</p>}
           </div>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

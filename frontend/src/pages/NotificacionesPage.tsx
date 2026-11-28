@@ -4,7 +4,6 @@ import { ApiRequestError } from '@/api/admin';
 import { listarNotificaciones, marcarLeida, marcarTodas, type Notificacion } from '@/api/notificaciones';
 import { EVENTO_NOTIFICACION } from '@/components/Campana';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { fechaHora } from '@/lib/solicitudes';
 
 const LIMITE = 20;
@@ -48,9 +47,8 @@ export default function NotificacionesPage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-accent-text">Notificaciones</p>
-          <h1 className="mt-1 text-xl font-medium">Tus avisos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{noLeidas ? `${noLeidas} sin leer` : 'Estás al día'}</p>
+          <h1 className="text-lg font-semibold tracking-tight">Tus avisos</h1>
+          <p className="tnum mt-0.5 text-sm text-muted-foreground">{noLeidas ? `${noLeidas} sin leer` : 'Estás al día'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant={soloNoLeidas ? 'default' : 'outline'} aria-pressed={soloNoLeidas} onClick={() => { setSoloNoLeidas((v) => !v); setPage(1); }}>Solo no leídas</Button>
@@ -58,35 +56,31 @@ export default function NotificacionesPage() {
         </div>
       </header>
 
-      <Card>
-        <CardContent className="p-0">
-          {error ? <p role="alert" className="p-6 text-sm">{error}</p>
-            : !items ? <p role="status" className="p-6 text-sm text-muted-foreground">Cargando…</p>
-              : !items.length ? (
-                <p className="p-6 text-sm text-muted-foreground">{soloNoLeidas ? 'No tienes avisos sin leer.' : 'Aún no tienes notificaciones. Aquí verás los cambios de tus solicitudes.'}</p>
-              ) : (
-                <ul className="divide-y">
-                  {items.map((n) => (
-                    <li key={n.id}>
-                      <button type="button" onClick={() => { void abrir(n); }} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-accent">
-                        <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${n.leida ? 'bg-transparent' : 'bg-primary'}`} />
-                        <span>
-                          <span className={`block text-sm ${n.leida ? 'text-muted-foreground' : 'font-medium'}`}>{n.mensaje}</span>
-                          <span className="block font-mono text-xs text-muted-foreground">{fechaHora(n.createdAt)}{n.leida ? '' : ' · sin leer'}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-        </CardContent>
-      </Card>
+      <section className="overflow-hidden rounded-xl border bg-card">
+        {error ? <p role="alert" className="px-4 py-3 text-sm">{error}</p>
+          : !items ? <p role="status" className="px-4 py-3 text-sm text-muted-foreground">Cargando…</p>
+            : !items.length ? (
+              <p className="px-4 py-3 text-sm text-muted-foreground">{soloNoLeidas ? 'No tienes avisos sin leer.' : 'Aún no tienes notificaciones. Aquí verás los cambios de tus solicitudes.'}</p>
+            ) : (
+              <ul className="divide-y">
+                {items.map((n) => (
+                  <li key={n.id}>
+                    <button type="button" onClick={() => { void abrir(n); }} className="flex min-h-9 w-full flex-wrap items-center gap-x-3 px-4 py-1.5 text-left hover:bg-accent/50 focus-visible:-outline-offset-2 max-md:min-h-11">
+                      <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${n.leida ? 'bg-transparent' : 'bg-primary'}`} />
+                      <span className={`min-w-0 flex-1 basis-56 text-sm ${n.leida ? 'text-muted-foreground' : 'font-medium'}`}>{n.mensaje}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground max-sm:pl-[18px]">{fechaHora(n.createdAt)}{n.leida ? '' : ' · sin leer'}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+      </section>
 
       {total > LIMITE && (
         <nav className="flex items-center gap-3" aria-label="Paginación">
-          <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
-          <span className="text-sm">Página {page} de {Math.ceil(total / LIMITE)}</span>
-          <Button type="button" variant="outline" disabled={page * LIMITE >= total} onClick={() => setPage((p) => p + 1)}>Siguiente</Button>
+          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
+          <span className="tnum text-sm text-muted-foreground">Página {page} de {Math.ceil(total / LIMITE)}</span>
+          <Button type="button" variant="outline" size="sm" disabled={page * LIMITE >= total} onClick={() => setPage((p) => p + 1)}>Siguiente</Button>
         </nav>
       )}
     </>
