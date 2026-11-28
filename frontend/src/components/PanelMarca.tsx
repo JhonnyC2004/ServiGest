@@ -3,30 +3,11 @@ import { useEffect, useRef } from 'react';
 // Mismo trazado que Logo.tsx, en su caja de 32×32.
 const SIMBOLO = 'M10 4h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6ZM12 11h16v4H12ZM4 17h16v4H4Z';
 const PASO = 9;
-// Recorrido del trazo de la S en esa caja: por aquí viajan los pulsos, como solicitudes que avanzan.
-const RUTA = [[26, 7.5], [8, 7.5], [8, 16], [24, 16], [24, 24.5], [6, 24.5]];
-const TRAMOS = RUTA.slice(1).map(([x, y], i) => Math.hypot(x - RUTA[i][0], y - RUTA[i][1]));
-const LARGO = TRAMOS.reduce((a, b) => a + b, 0);
-const PULSOS = 3;
-const VUELTA = 10; // segundos que tarda un pulso en recorrer la S
-
-type Punto = { x: number; y: number; lx: number; ly: number; r: number; a: number; d: number; vivo: boolean };
+type Punto = { x: number; y: number; r: number; a: number; d: number; vivo: boolean };
 type Onda = { x: number; y: number; t: number };
 
-function enRuta(u: number) {
-  let resto = u * LARGO;
-  for (let i = 0; i < TRAMOS.length; i++) {
-    if (resto <= TRAMOS[i]) {
-      const k = resto / TRAMOS[i];
-      return [RUTA[i][0] + (RUTA[i + 1][0] - RUTA[i][0]) * k, RUTA[i][1] + (RUTA[i + 1][1] - RUTA[i][1]) * k];
-    }
-    resto -= TRAMOS[i];
-  }
-  return RUTA[RUTA.length - 1];
-}
-
-// Panel derecho de las pantallas de acceso. El símbolo, en trama de puntos, respira, deja pasar pulsos de
-// luz por su trazo y se ilumina con el cursor. Todo en un solo color.
+// Panel derecho de las pantallas de acceso. El símbolo, en trama de puntos, respira,
+// hace ondas y se ilumina con el cursor. Todo en un solo color.
 export default function PanelMarca() {
   const panel = useRef<HTMLElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
@@ -46,7 +27,6 @@ export default function PanelMarca() {
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let puntos: Punto[] = [];
-    let calor = new Float32Array(0);
     let ancho = 0;
     let alto = 0;
     let cuadro = 0;
@@ -60,7 +40,7 @@ export default function PanelMarca() {
     // El cursor se sigue con retraso y su efecto entra y sale poco a poco.
     const cursor = { x: 0, y: 0 };
     let fuerza = 0;
-    let centro = { x: 0, y: 0, lado: 1 };
+    let centro = { x: 0, y: 0 };
 
     function leerColores() {
       color = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim() || '#888';
@@ -80,7 +60,7 @@ export default function PanelMarca() {
       const lado = Math.max(96, Math.min(ancho * 0.74, libre * 0.86));
       const cx = ancho / 2;
       const cy = 24 + libre / 2;
-      centro = { x: cx, y: cy, lado };
+      centro = { x: cx, y: cy };
       const diag = Math.hypot(ancho, alto);
       puntos = [];
       for (let y = PASO / 2; y < alto; y += PASO) {
@@ -90,27 +70,20 @@ export default function PanelMarca() {
           // Luz desde arriba a la izquierda: los puntos crecen hacia esa esquina del símbolo.
           const luz = 1 - Math.min(1, Math.hypot(lx - 2, ly - 2) / 40);
           const d = Math.hypot(x - cx, y - cy) / diag;
-          if (dentro(lx, ly)) puntos.push({ x, y, lx, ly, d, vivo: true, r: PASO * (0.2 + 0.24 * luz), a: 0.4 + 0.42 * luz });
-          else if (dentro(lx - 1.1, ly - 1.1)) puntos.push({ x, y, lx, ly, d, vivo: false, r: PASO * 0.15, a: 0.3 }); // canto que da volumen
+          if (dentro(lx, ly)) puntos.push({ x, y, d, vivo: true, r: PASO * (0.2 + 0.24 * luz), a: 0.4 + 0.42 * luz });
+          else if (dentro(lx - 1.1, ly - 1.1)) puntos.push({ x, y, d, vivo: false, r: PASO * 0.15, a: 0.3 }); // canto que da volumen
           else {
             const a = 0.2 * (1 - Math.min(1, d / 0.6));
-            if (a > 0.01) puntos.push({ x, y, lx, ly, d, vivo: false, r: PASO * 0.075, a });
+            if (a > 0.01) puntos.push({ x, y, d, vivo: false, r: PASO * 0.075, a });
           }
         }
       }
-      calor = new Float32Array(puntos.length);
       return true;
     }
 
-    function dibujar(t: number, dt: number) {
+    function dibujar(t: number) {
       g.clearRect(0, 0, ancho, alto);
       g.fillStyle = color;
-      const enfria = Math.exp(-dt * 2.4); // la estela de cada pulso se apaga sola
-      const viajeros = Array.from({ length: PULSOS }, (_, i) => {
-        const u = (t / VUELTA + i / PULSOS) % 1;
-        const [x, y] = enRuta(u);
-        return { x, y };
-      });
       ondas = ondas.filter((o) => t - o.t < 1.7);
 
       for (let i = 0; i < puntos.length; i++) {
@@ -147,16 +120,6 @@ export default function PanelMarca() {
             }
           }
         }
-        if (p.vivo) {
-          calor[i] *= enfria;
-          for (const v of viajeros) {
-            const w = Math.exp(-((Math.hypot(p.lx - v.x, p.ly - v.y) / 2.6) ** 2));
-            if (w > calor[i]) calor[i] = w;
-          }
-          // Pulso tenue: los puntos por los que pasa se aclaran y crecen apenas.
-          r *= 1 + 0.12 * calor[i];
-          a = Math.min(1, a + 0.3 * calor[i]);
-        }
         g.globalAlpha = a * e;
         r *= 0.4 + 0.6 * e;
         if (r < 1) g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -168,11 +131,10 @@ export default function PanelMarca() {
     function ciclo(ahora: number) {
       if (!inicio) { inicio = ahora; antes = ahora; }
       const t = (ahora - inicio) / 1000;
-      // Sin cursor, cada tanto sale una onda sola desde el primer pulso.
+      // Sin cursor, cada tanto sale una onda sola desde el centro del símbolo.
       if (!puntero && t - ondaSola > 6) {
         ondaSola = t;
-        const [lx, ly] = enRuta((t / VUELTA) % 1);
-        ondas.push({ x: centro.x + (lx / 32 - 0.5) * centro.lado, y: centro.y + (ly / 32 - 0.5) * centro.lado, t });
+        ondas.push({ ...centro, t });
       }
       const dt = Math.min(0.1, (ahora - antes) / 1000);
       if (puntero) {
@@ -181,7 +143,7 @@ export default function PanelMarca() {
         cursor.y += (puntero.y - cursor.y) * k;
       }
       fuerza += ((puntero ? 1 : 0) - fuerza) * (1 - Math.exp(-dt * 5));
-      dibujar(t, dt);
+      dibujar(t);
       antes = ahora;
       cuadro = requestAnimationFrame(ciclo);
     }
@@ -201,12 +163,12 @@ export default function PanelMarca() {
     const tamano = new ResizeObserver(() => {
       cancelAnimationFrame(cuadro);
       if (!preparar()) return;
-      if (quieto) dibujar(3, 0); // sin movimiento: una sola imagen, con los pulsos detenidos
+      if (quieto) dibujar(3); // sin movimiento: una sola imagen
       else cuadro = requestAnimationFrame(ciclo);
     });
     tamano.observe(el);
     // El tema cambia la clase .dark del documento: se vuelven a leer los colores.
-    const tema = new MutationObserver(() => { leerColores(); if (quieto && ancho) dibujar(3, 0); });
+    const tema = new MutationObserver(() => { leerColores(); if (quieto && ancho) dibujar(3); });
     tema.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     if (!quieto) {
       zona.addEventListener('pointermove', mover);
