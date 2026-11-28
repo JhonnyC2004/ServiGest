@@ -1,20 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
-import { ESTADOS } from '@/lib/solicitudes';
+import { ESTADOS, PLAZOS as PLAZOS_ESTADO } from '@/lib/solicitudes';
 import Logo from '@/components/Logo';
 
 // Todo lo que se ve aquí es contenido de demostración o reglas reales del sistema
 // (docs/tecnico/03-estados-y-reglas.md). No hay métricas ni clientes inventados.
 
-const FLUJO: { estado: keyof typeof ESTADOS; quien: string; que: string }[] = [
-  { estado: 'registrada', quien: 'Cliente', que: 'Describe el problema, la sede y el equipo afectado.' },
-  { estado: 'aprobada', quien: 'Coordinador', que: 'Revisa que proceda. Si no, la cancela con un motivo.' },
-  { estado: 'asignada', quien: 'Coordinador', que: 'Elige un técnico que cumpla las tres condiciones.' },
-  { estado: 'en_proceso', quien: 'Técnico', que: 'Atiende. Si le falta un dato, lo pide y la solicitud espera.' },
-  { estado: 'resuelta', quien: 'Técnico', que: 'Documenta qué hizo. Sin resolución no se puede cerrar.' },
-  { estado: 'cerrada', quien: 'Coordinador', que: 'Confirma la resolución o la devuelve con un comentario.' },
+const FLUJO: { estado: keyof typeof ESTADOS; titulo: string; que: string }[] = [
+  { estado: 'registrada', titulo: 'El cliente la registra', que: 'Describe el problema, la sede y el equipo afectado. El plazo empieza a correr en ese momento.' },
+  { estado: 'aprobada', titulo: 'El coordinador la aprueba', que: 'Revisa que proceda. Si no, la cancela con un motivo.' },
+  { estado: 'asignada', titulo: 'Se asigna a un técnico apto', que: 'El coordinador elige a alguien con la especialidad, disponible y con cupo.' },
+  { estado: 'en_proceso', titulo: 'El técnico la atiende', que: 'Si le falta un dato, lo pide y la solicitud espera la respuesta del cliente.' },
+  { estado: 'resuelta', titulo: 'El técnico documenta qué hizo', que: 'Sin resolución escrita no se puede marcar como resuelta.' },
+  { estado: 'cerrada', titulo: 'El coordinador la cierra', que: 'Confirma la resolución o la devuelve con un comentario.' },
+];
+
+// La misma solicitud de ejemplo en cada paso del flujo: una línea de historial y un estado del plazo por paso.
+const HISTORIAL = [
+  { hora: '09:12', texto: 'Ana Cedeño registró la solicitud.' },
+  { hora: '09:20', texto: 'Lucía Mora la aprobó.' },
+  { hora: '09:31', texto: 'Lucía Mora la asignó a Jorge Villacís.' },
+  { hora: '10:05', texto: 'Jorge Villacís inició la atención.' },
+  { hora: '13:48', texto: 'Jorge Villacís la marcó como resuelta.' },
+  { hora: '14:10', texto: 'Lucía Mora confirmó la resolución y la cerró.' },
+];
+const PLAZO = [
+  { texto: 'Quedan 8 h', uso: 0 },
+  { texto: 'Quedan 7 h 52 min', uso: 2 },
+  { texto: 'Quedan 7 h 41 min', uso: 4 },
+  { texto: 'Quedan 7 h 7 min', uso: 11 },
+  { texto: 'Resuelta en 4 h 36 min', uso: 58 },
+  { texto: 'Resuelta en 4 h 36 min', uso: 58 },
 ];
 
 const TECNICOS = [
@@ -65,6 +84,99 @@ function Ilustracion() {
   );
 }
 
+function TarjetaSolicitud({ paso }: { paso: number }) {
+  const estado = ESTADOS[FLUJO[paso].estado];
+  const plazo = PLAZOS_ESTADO[paso < 4 ? 'a_tiempo' : 'cumplida'];
+  return (
+    <div className="rounded-xl border bg-card shadow-[var(--elev)]">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <span className="font-mono text-xs text-muted-foreground">SOL-0142</span>
+        <span key={paso} className="tab-panel-enter"><Pildora tono={estado.tono}>{estado.nombre}</Pildora></span>
+      </div>
+      <div className="px-4 py-4">
+        <p className="text-md font-semibold text-pretty">El aire acondicionado no enfría en el cuarto de servidores</p>
+        <p className="mt-1 text-sm text-muted-foreground">Importadora Andina · Sede Norte</p>
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 text-sm">
+          <div>
+            <dt className="text-xs text-muted-foreground">Prioridad</dt>
+            <dd className="mt-0.5 font-medium">Alta · 8 h</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Técnico</dt>
+            <dd key={paso >= 2 ? 'si' : 'no'} className={`tab-panel-enter mt-0.5 ${paso >= 2 ? 'font-medium' : 'text-muted-foreground'}`}>{paso >= 2 ? 'Jorge Villacís' : 'Sin asignar'}</dd>
+          </div>
+        </dl>
+        <div className="mt-4 flex items-center justify-between gap-3 text-xs">
+          <span className="tnum text-muted-foreground">{PLAZO[paso].texto}</span>
+          <Pildora tono={plazo.tono}>{plazo.nombre}</Pildora>
+        </div>
+        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
+          <div
+            className="h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            style={{ width: `${Math.max(PLAZO[paso].uso, 2)}%`, background: `var(--tone-${plazo.tono}-dot)` }}
+          />
+        </div>
+      </div>
+      <ol aria-label="Historial" className="space-y-2 border-t px-4 py-3 text-sm">
+        {HISTORIAL.slice(0, paso + 1).map((h) => (
+          <li key={h.hora} className="tab-panel-enter flex gap-3">
+            <span className="tnum shrink-0 font-mono text-xs leading-5 text-faint">{h.hora}</span>
+            <span>{h.texto}</span>
+          </li>
+        ))}
+      </ol>
+      {paso >= 4 && (
+        <div className="tab-panel-enter border-t px-4 py-3 text-sm">
+          <p className="text-xs text-muted-foreground">Resolución</p>
+          <p className="mt-0.5">Se cambió el capacitor del compresor y se comprobó la temperatura durante 30 minutos.</p>
+        </div>
+      )}
+      <p className="border-t px-4 py-2 text-xs text-faint">Datos de demostración</p>
+    </div>
+  );
+}
+
+// Los pasos bajan con la página; a la derecha queda fija una solicitud que muestra el paso que cruza el centro
+// de la pantalla. En móvil no hay tarjeta fija: cada paso trae la suya.
+function Flujo() {
+  const [activo, setActivo] = useState(0);
+  const pasos = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return; // jsdom
+    const centro = new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) setActivo(Number((e.target as HTMLElement).dataset.paso));
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    pasos.current.forEach((p) => p && centro.observe(p));
+    return () => centro.disconnect();
+  }, []);
+
+  return (
+    <div className="mt-12 grid gap-12 lg:mt-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-20">
+      <ol className="lg:border-l">
+        {FLUJO.map((p, i) => (
+          <li
+            key={p.estado}
+            ref={(el) => { pasos.current[i] = el; }}
+            data-paso={i}
+            data-activo={i === activo || undefined}
+            className="group relative pb-14 last:pb-0 lg:flex lg:min-h-[56vh] lg:flex-col lg:justify-center lg:pb-0 lg:pl-10"
+          >
+            <span aria-hidden="true" className="absolute top-1/2 -left-[5px] hidden size-[9px] -translate-y-1/2 rounded-full border border-input bg-background transition-[background-color,border-color,scale] duration-300 group-data-[activo]:scale-150 group-data-[activo]:border-foreground group-data-[activo]:bg-foreground motion-reduce:transition-none lg:block" />
+            <div><Pildora tono={ESTADOS[p.estado].tono}>{ESTADOS[p.estado].nombre}</Pildora></div>
+            <h3 className="mt-3 text-2xl leading-7 font-bold tracking-[-0.025em] text-balance transition-colors duration-300 motion-reduce:transition-none lg:text-[28px] lg:leading-8 lg:text-muted-foreground lg:group-data-[activo]:text-foreground">{p.titulo}</h3>
+            <p className="mt-2 max-w-[44ch] text-md leading-6 text-muted-foreground">{p.que}</p>
+            <div className="mt-5 lg:hidden"><TarjetaSolicitud paso={i} /></div>
+          </li>
+        ))}
+      </ol>
+      <div aria-hidden="true" className="hidden lg:block">
+        <div className="sticky top-[max(5rem,calc(50vh-15rem))]"><TarjetaSolicitud paso={activo} /></div>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   return (
     <div className="landing min-h-screen bg-background">
@@ -108,15 +220,7 @@ export default function LandingPage() {
             <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground">
               Solo se ofrecen los cambios válidos, y cada uno queda en el historial.
             </p>
-            <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {FLUJO.map((p) => (
-                <li key={p.estado} className="border-t pt-4">
-                  <Pildora tono={ESTADOS[p.estado].tono}>{ESTADOS[p.estado].nombre}</Pildora>
-                  <p className="mt-3 text-sm font-medium">{p.quien}</p>
-                  <p className="mt-1 text-sm leading-5 text-muted-foreground">{p.que}</p>
-                </li>
-              ))}
-            </ol>
+            <Flujo />
           </div>
         </section>
 
