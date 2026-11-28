@@ -10,7 +10,6 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Geist Mono", ui-monospace, monospace;
     /* Solo titulares de la página pública */
-    --font-display: "Newsreader", Georgia, serif;
 
     /* Escala tipográfica (sección 3) */
     --text-xs: 12px;
@@ -258,8 +257,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 56px; }
 /* Página pública: paleta monocroma */
 .landing { --background: #FFFFFF; --surface: #FAFAFA; --card: #FFFFFF; --border: #0000001F; --muted-foreground: #5C5C5C; --faint: #6B6B6B; }
 .dark .landing { --background: #000000; --surface: #050505; --card: #0A0A0A; --border: #FFFFFF1F; --secondary: #FFFFFF1A; --muted-foreground: #A1A1A1; --faint: #8A8A8A; }
-/* Titular: blanco arriba que cae a gris, como en la referencia */
-.landing-titular { background: linear-gradient(180deg, var(--foreground) 35%, color-mix(in srgb, var(--foreground) 62%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* Haz de luz diagonal detrás del hero, solo en oscuro */
 .dark .landing-hero::before {
   content: ""; position: absolute; inset: 0 -20vw; z-index: -1; pointer-events: none;

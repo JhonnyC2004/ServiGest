@@ -38,7 +38,7 @@ const ROLES = [
   { rol: 'Administrador', que: 'Crea usuarios, clientes y sedes, técnicos, catálogos y los plazos por prioridad.' },
 ];
 
-const titular = 'font-display font-normal tracking-[-0.02em] text-balance';
+const titular = 'font-sans font-extrabold tracking-[-0.045em] text-balance';
 // Botones de la página pública: negros sólidos en claro; gris translúcido con borde fino en oscuro.
 const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
 const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
@@ -87,7 +87,7 @@ export default function LandingPage() {
       <main>
         <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:py-16">
           <div className="landing-entrada">
-            <h1 className={`${titular} landing-titular text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[4.5rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
+            <h1 className={`${titular} text-[2.75rem] leading-[1] sm:text-6xl lg:text-[4.75rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
             <p className="mt-6 max-w-[44ch] text-lg leading-7 text-muted-foreground">
               Cada solicitud con responsable, estado y plazo. Del registro al cierre, sin perder ninguna.
             </p>
