@@ -4,7 +4,6 @@
 
 /* Tokens del sistema visual: docs/ux/06-sistema-visual.md */
 
-@custom-variant dark (&:is(.dark *));
 /* Pantalla con sitio para fijar la sección «Flujo» de la página pública */
 @custom-variant fijo (@media (min-width: 1024px) and (min-height: 640px));
 
@@ -72,7 +71,7 @@
     --color-accent-text: var(--accent-text);
 }
 
-/* Claro */
+/* Un solo tema, claro */
 :root {
     --radius: 8px;
     --background: #FFFFFF;
@@ -113,46 +112,6 @@
     color-scheme: light;
 }
 
-/* Oscuro (por defecto: lo fija el script de index.html) */
-.dark {
-    --background: #000000;
-    --surface: #050505;
-    --foreground: #EDEDED;
-    --card: #0A0A0A;
-    --card-foreground: #EDEDED;
-    --popover: #111111;
-    --popover-foreground: #EDEDED;
-    --primary: #EDEDED;
-    --primary-foreground: #0A0A0A;
-    --secondary: #1A1A1A;
-    --secondary-foreground: #EDEDED;
-    --muted: #141414;
-    --muted-foreground: #A1A1A1;
-    --faint: #8A8A8A;
-    --accent: #1A1A1A;
-    --accent-foreground: #EDEDED;
-    --accent-text: #EDEDED;
-    --destructive: #EB5757;
-    --border: #222222;
-    --input: #333333;
-    --ring: #EDEDED;
-    --chart-1: #EDEDED;
-    --chart-2: #4CB782;
-    --chart-3: #F2994A;
-    --chart-4: #EB5757;
-    --chart-5: #878C95;
-    --sidebar: #050505;
-    --sidebar-foreground: #EDEDED;
-    --sidebar-primary: #EDEDED;
-    --sidebar-primary-foreground: #0A0A0A;
-    --sidebar-accent: #1A1A1A;
-    --sidebar-accent-foreground: #EDEDED;
-    --sidebar-border: #222222;
-    --sidebar-ring: #EDEDED;
-    --elev: 0 8px 24px #0000007A, 0 2px 6px #00000052;
-    color-scheme: dark;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -173,16 +132,6 @@
   --tone-danger-bg: #EB575724; --tone-danger-fg: #B3261E; --tone-danger-dot: #C9302C;
   --tone-critical-bg: #C9302C; --tone-critical-fg: #FFFFFF; --tone-critical-dot: #FFFFFF;
 }
-.dark {
-  --tone-neutral-bg: #FFFFFF12; --tone-neutral-fg: #A9AEB6; --tone-neutral-dot: #878C95;
-  --tone-warning-bg: #F2C94C24; --tone-warning-fg: #F2C94C; --tone-warning-dot: #F2C94C;
-  --tone-accent-bg: #5E6AD22E; --tone-accent-fg: #9AA2F0; --tone-accent-dot: #7C86E0;
-  --tone-info-bg: #4EA7FC24; --tone-info-fg: #6FB8FD; --tone-info-dot: #4EA7FC;
-  --tone-review-bg: #F2994A24; --tone-review-fg: #F2994A; --tone-review-dot: #F2994A;
-  --tone-success-bg: #4CB78224; --tone-success-fg: #5FCB96; --tone-success-dot: #4CB782;
-  --tone-danger-bg: #EB575729; --tone-danger-fg: #F47C7C; --tone-danger-dot: #EB5757;
-  --tone-critical-bg: #B93C3C; --tone-critical-fg: #FFFFFF; --tone-critical-dot: #FFFFFF;
-}
 
 /* Superficies del navegador con la paleta */
 ::selection { background: color-mix(in srgb, var(--primary) 32%, transparent); color: var(--foreground); }
@@ -193,7 +142,7 @@ table, .tnum { font-variant-numeric: tabular-nums; }
 
 /* En la capa components para que las utilidades de Tailwind puedan ajustarlos */
 @layer components {
-/* Avisos en línea: sustituyen a bg-red-50 / bg-green-50 / bg-amber-50, que no se adaptaban al tema oscuro */
+/* Avisos en línea: sustituyen a bg-red-50 / bg-green-50 / bg-amber-50 */
 .aviso { border-radius: var(--radius); padding: 8px 12px; font-size: 13px; line-height: 20px; }
 .aviso-error { background: var(--tone-danger-bg); color: var(--tone-danger-fg); }
 .aviso-ok { background: var(--tone-success-bg); color: var(--tone-success-fg); }
@@ -258,12 +207,3 @@ html { scroll-behavior: smooth; scroll-padding-top: 56px; }
 
 /* Página pública: paleta monocroma */
 .landing { --background: #FFFFFF; --surface: #FAFAFA; --card: #FFFFFF; --border: #0000001F; --muted-foreground: #5C5C5C; --faint: #6B6B6B; }
-.dark .landing { --background: #000000; --surface: #050505; --card: #0A0A0A; --border: #FFFFFF1F; --secondary: #FFFFFF1A; --muted-foreground: #A1A1A1; --faint: #8A8A8A; }
-/* Haz de luz diagonal detrás del hero, solo en oscuro */
-.dark .landing-hero::before {
-  content: ""; position: absolute; inset: 0 -20vw; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 78% 30%, #FFFFFF14, transparent 70%),
-    linear-gradient(168deg, transparent 58%, #FFFFFF0F 66%, transparent 76%);
-}
-.landing-hero { isolation: isolate; }

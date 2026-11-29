@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Building2, ChartColumn, CircleUser, ClipboardList, Gauge, House, LogOut, Menu, Users, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import BotonTema from '@/components/BotonTema';
 import Campana from '@/components/Campana';
 import Logo from '@/components/Logo';
 
@@ -88,7 +87,6 @@ export default function AppShell() {
           </button>
           <span className="text-sm font-semibold md:hidden">ServiGest</span>
           <div className="ml-auto flex items-center gap-1">
-            <BotonTema />
             <Campana />
           </div>
         </div>
