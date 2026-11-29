@@ -270,7 +270,6 @@ export default function LandingPage() {
               Cada solicitud con responsable, estado y plazo. Del registro al cierre, sin perder ninguna.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link className={boton} to="/login">Iniciar sesión</Link>
               <a href="#flujo" className="group inline-flex items-center gap-1.5 text-md font-semibold text-muted-foreground transition-colors hover:text-foreground">
                 Ver cómo funciona
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={1.75} aria-hidden="true" />
