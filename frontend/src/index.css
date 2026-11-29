@@ -5,6 +5,8 @@
 /* Tokens del sistema visual: docs/ux/06-sistema-visual.md */
 
 @custom-variant dark (&:is(.dark *));
+/* Pantalla con sitio para fijar la sección «Flujo» de la página pública */
+@custom-variant fijo (@media (min-width: 1024px) and (min-height: 640px));
 
 @theme inline {
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;

@@ -84,94 +84,162 @@ function Ilustracion() {
   );
 }
 
-function TarjetaSolicitud({ paso }: { paso: number }) {
+// Ilustraciones propias guardadas como máscaras: toman el color del texto del tema.
+function Dibujo({ n, className }: { n: number; className: string }) {
+  const url = `url(/ilustraciones/flujo-${n}.png)`;
+  return <div aria-hidden="true" className={`bg-foreground [mask-size:100%_100%] ${className}`} style={{ maskImage: url, WebkitMaskImage: url }} />;
+}
+
+function Scooter({ className, style }: { className: string; style: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 32 26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <circle cx="7" cy="21" r="3.5" className="fill-background" />
+      <circle cx="25" cy="21" r="3.5" className="fill-background" />
+      <path d="M10.5 21h8l4-11M20 10h4M3.5 17h9.5l1.5 4M4.5 13h6v4h-6z" />
+      <circle cx="14.5" cy="3.5" r="2.2" />
+      <path d="M14 6.2 12.5 13h4l2 4.5M14 8.5l6.5 1.8" />
+    </svg>
+  );
+}
+
+function TarjetaSolicitud({ paso, ancha }: { paso: number; ancha?: boolean }) {
   const estado = ESTADOS[FLUJO[paso].estado];
   const plazo = PLAZOS_ESTADO[paso < 4 ? 'a_tiempo' : 'cumplida'];
+  const borde = ancha ? 'border-l' : 'border-t';
   return (
     <div className="rounded-xl border bg-card shadow-[var(--elev)]">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+      <div className="flex items-center gap-3 border-b px-4 py-3">
         <span className="font-mono text-xs text-muted-foreground">SOL-0142</span>
-        <span key={paso} className="tab-panel-enter"><Pildora tono={estado.tono}>{estado.nombre}</Pildora></span>
+        <span className="text-xs text-faint">Datos de demostración</span>
+        <span key={paso} className="tab-panel-enter ml-auto"><Pildora tono={estado.tono}>{estado.nombre}</Pildora></span>
       </div>
-      <div className="px-4 py-4">
-        <p className="text-md font-semibold text-pretty">El aire acondicionado no enfría en el cuarto de servidores</p>
-        <p className="mt-1 text-sm text-muted-foreground">Importadora Andina · Sede Norte</p>
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 text-sm">
-          <div>
-            <dt className="text-xs text-muted-foreground">Prioridad</dt>
-            <dd className="mt-0.5 font-medium">Alta · 8 h</dd>
+      <div className={ancha ? 'grid min-h-[216px] grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)]' : ''}>
+        <div className="px-4 py-4">
+          <p className="text-md font-semibold text-pretty">El aire acondicionado no enfría en el cuarto de servidores</p>
+          <p className="mt-1 text-sm text-muted-foreground">Importadora Andina · Sede Norte</p>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 text-sm">
+            <div>
+              <dt className="text-xs text-muted-foreground">Prioridad</dt>
+              <dd className="mt-0.5 font-medium">Alta · 8 h</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Técnico</dt>
+              <dd key={paso >= 2 ? 'si' : 'no'} className={`tab-panel-enter mt-0.5 ${paso >= 2 ? 'font-medium' : 'text-muted-foreground'}`}>{paso >= 2 ? 'Jorge Villacís' : 'Sin asignar'}</dd>
+            </div>
+          </dl>
+          <div className="mt-4 flex items-center justify-between gap-3 text-xs">
+            <span className="tnum text-muted-foreground">{PLAZO[paso].texto}</span>
+            <Pildora tono={plazo.tono}>{plazo.nombre}</Pildora>
           </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Técnico</dt>
-            <dd key={paso >= 2 ? 'si' : 'no'} className={`tab-panel-enter mt-0.5 ${paso >= 2 ? 'font-medium' : 'text-muted-foreground'}`}>{paso >= 2 ? 'Jorge Villacís' : 'Sin asignar'}</dd>
+          <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+              style={{ width: `${Math.max(PLAZO[paso].uso, 2)}%`, background: `var(--tone-${plazo.tono}-dot)` }}
+            />
           </div>
-        </dl>
-        <div className="mt-4 flex items-center justify-between gap-3 text-xs">
-          <span className="tnum text-muted-foreground">{PLAZO[paso].texto}</span>
-          <Pildora tono={plazo.tono}>{plazo.nombre}</Pildora>
         </div>
-        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-            style={{ width: `${Math.max(PLAZO[paso].uso, 2)}%`, background: `var(--tone-${plazo.tono}-dot)` }}
-          />
+        <div className={`px-4 py-3 ${borde}`}>
+          <p className="text-xs text-muted-foreground">Historial</p>
+          <ol className="mt-1.5 space-y-1.5 text-sm">
+            {HISTORIAL.slice(0, paso + 1).map((h) => (
+              <li key={h.hora} className="tab-panel-enter flex gap-3">
+                <span className="tnum shrink-0 font-mono text-xs leading-5 text-faint">{h.hora}</span>
+                <span>{h.texto}</span>
+              </li>
+            ))}
+          </ol>
         </div>
+        {(ancha || paso >= 4) && (
+          <div className={`px-4 py-3 text-sm ${borde}`}>
+            <p className="text-xs text-muted-foreground">Resolución</p>
+            <p key={paso >= 4 ? 'si' : 'no'} className={`tab-panel-enter mt-1.5 ${paso >= 4 ? '' : 'text-muted-foreground'}`}>
+              {paso >= 4 ? 'Se cambió el capacitor del compresor y se comprobó la temperatura durante 30 minutos.' : 'La escribe el técnico al resolver.'}
+            </p>
+          </div>
+        )}
       </div>
-      <ol aria-label="Historial" className="space-y-2 border-t px-4 py-3 text-sm">
-        {HISTORIAL.slice(0, paso + 1).map((h) => (
-          <li key={h.hora} className="tab-panel-enter flex gap-3">
-            <span className="tnum shrink-0 font-mono text-xs leading-5 text-faint">{h.hora}</span>
-            <span>{h.texto}</span>
-          </li>
-        ))}
-      </ol>
-      {paso >= 4 && (
-        <div className="tab-panel-enter border-t px-4 py-3 text-sm">
-          <p className="text-xs text-muted-foreground">Resolución</p>
-          <p className="mt-0.5">Se cambió el capacitor del compresor y se comprobó la temperatura durante 30 minutos.</p>
-        </div>
-      )}
-      <p className="border-t px-4 py-2 text-xs text-faint">Datos de demostración</p>
     </div>
   );
 }
 
-// Los pasos bajan con la página; a la derecha queda fija una solicitud que muestra el paso que cruza el centro
-// de la pantalla. En móvil no hay tarjeta fija: cada paso trae la suya.
+// En pantallas grandes (variante «fijo» de index.css) la sección se queda fija mientras la página baja:
+// el scooter avanza por la fila de pasos y la tarjeta muestra el paso por el que va. El scroll no se bloquea.
+// En el resto, los pasos van uno debajo de otro, cada uno con su tarjeta.
 function Flujo() {
-  const [activo, setActivo] = useState(0);
-  const pasos = useRef<(HTMLLIElement | null)[]>([]);
+  const zona = useRef<HTMLDivElement>(null);
+  const [avance, setAvance] = useState(0);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return; // jsdom
-    const centro = new IntersectionObserver((entradas) => {
-      for (const e of entradas) if (e.isIntersecting) setActivo(Number((e.target as HTMLElement).dataset.paso));
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    pasos.current.forEach((p) => p && centro.observe(p));
-    return () => centro.disconnect();
+    let cuadro = 0;
+    const medir = () => {
+      cuadro = 0;
+      const caja = zona.current?.getBoundingClientRect();
+      if (!caja) return;
+      const tramo = caja.height - (window.innerHeight - 56); // 56 = alto de la cabecera fija
+      setAvance(tramo > 0 ? Math.min(1, Math.max(0, (56 - caja.top) / tramo)) : 0);
+    };
+    const pedir = () => { if (!cuadro) cuadro = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      window.removeEventListener('scroll', pedir);
+      window.removeEventListener('resize', pedir);
+    };
   }, []);
 
+  const activo = Math.min(5, Math.floor(avance * 6));
+  const x = `${Math.min(5.5 / 6, Math.max(0.5 / 6, avance)) * 100}%`;
+  const paso = FLUJO[activo];
+
   return (
-    <div className="mt-12 grid gap-12 lg:mt-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-20">
-      <ol className="lg:border-l">
-        {FLUJO.map((p, i) => (
-          <li
-            key={p.estado}
-            ref={(el) => { pasos.current[i] = el; }}
-            data-paso={i}
-            data-activo={i === activo || undefined}
-            className="group relative pb-14 last:pb-0 lg:flex lg:min-h-[56vh] lg:flex-col lg:justify-center lg:pb-0 lg:pl-10"
-          >
-            <span aria-hidden="true" className="absolute top-1/2 -left-[5px] hidden size-[9px] -translate-y-1/2 rounded-full border border-input bg-background transition-[background-color,border-color,scale] duration-300 group-data-[activo]:scale-150 group-data-[activo]:border-foreground group-data-[activo]:bg-foreground motion-reduce:transition-none lg:block" />
-            <div><Pildora tono={ESTADOS[p.estado].tono}>{ESTADOS[p.estado].nombre}</Pildora></div>
-            <h3 className="mt-3 text-2xl leading-7 font-bold tracking-[-0.025em] text-balance transition-colors duration-300 motion-reduce:transition-none lg:text-[28px] lg:leading-8 lg:text-muted-foreground lg:group-data-[activo]:text-foreground">{p.titulo}</h3>
-            <p className="mt-2 max-w-[44ch] text-md leading-6 text-muted-foreground">{p.que}</p>
-            <div className="mt-5 lg:hidden"><TarjetaSolicitud paso={i} /></div>
-          </li>
-        ))}
-      </ol>
-      <div aria-hidden="true" className="hidden lg:block">
-        <div className="sticky top-[max(5rem,calc(50vh-15rem))]"><TarjetaSolicitud paso={activo} /></div>
+    <div ref={zona} className="fijo:h-[calc(100dvh-3.5rem+260vh)]">
+      <div className={`${seccion} fijo:sticky fijo:top-14 fijo:flex fijo:h-[calc(100dvh-3.5rem)] fijo:flex-col fijo:justify-center fijo:py-6`}>
+        <h2 className={`${titular} max-w-[18ch] text-4xl leading-[1.1] md:text-5xl fijo:max-w-none fijo:text-3xl`}>Seis estados, y en cada uno se sabe a quién le toca.</h2>
+        <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground fijo:hidden">
+          Solo se ofrecen los cambios válidos, y cada uno queda en el historial.
+        </p>
+
+        <ol className="mt-12 max-w-xl space-y-14 fijo:hidden">
+          {FLUJO.map((p, i) => (
+            <li key={p.estado}>
+              <Dibujo n={i + 1} className="size-20" />
+              <div className="mt-4"><Pildora tono={ESTADOS[p.estado].tono}>{ESTADOS[p.estado].nombre}</Pildora></div>
+              <h3 className="mt-3 text-2xl leading-7 font-bold tracking-[-0.025em] text-balance">{p.titulo}</h3>
+              <p className="mt-2 max-w-[44ch] text-md leading-6 text-muted-foreground">{p.que}</p>
+              <div className="mt-5"><TarjetaSolicitud paso={i} /></div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-8 hidden fijo:block">
+          <div className="relative">
+            <ol className="grid grid-cols-6">
+              {FLUJO.map((p, i) => (
+                <li key={p.estado} className="flex flex-col items-center text-center">
+                  <Dibujo n={i + 1} className={`size-[72px] transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none ${i === activo ? 'scale-110' : i > activo ? 'opacity-35' : ''}`} />
+                  <span className={`mt-[60px] text-sm font-medium transition-colors duration-300 ${i <= activo ? '' : 'text-muted-foreground'}`}>{ESTADOS[p.estado].nombre}</span>
+                </li>
+              ))}
+            </ol>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[114px] h-px bg-border">
+              <div className="h-px bg-foreground" style={{ width: x }} />
+              {FLUJO.map((p, i) => (
+                <span
+                  key={p.estado}
+                  className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors duration-300 ${i <= activo ? 'border-foreground bg-foreground' : 'border-input bg-background'}`}
+                  style={{ left: `${((i + 0.5) / 6) * 100}%` }}
+                />
+              ))}
+              <Scooter className="absolute bottom-0 h-[34px] w-[42px] -translate-x-1/2" style={{ left: x }} />
+            </div>
+          </div>
+          <p key={activo} className="tab-panel-enter mt-6 text-center text-md leading-6">
+            <span className="font-semibold">{paso.titulo}.</span> <span className="text-muted-foreground">{paso.que}</span>
+          </p>
+          <div aria-hidden="true" className="mt-5"><TarjetaSolicitud paso={activo} ancha /></div>
+        </div>
       </div>
     </div>
   );
@@ -215,13 +283,7 @@ export default function LandingPage() {
         </section>
 
         <section id="flujo" className="border-t">
-          <div className={seccion}>
-            <h2 className={`${titular} max-w-[18ch] text-4xl leading-[1.1] md:text-5xl`}>Seis estados, y en cada uno se sabe a quién le toca.</h2>
-            <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground">
-              Solo se ofrecen los cambios válidos, y cada uno queda en el historial.
-            </p>
-            <Flujo />
-          </div>
+          <Flujo />
         </section>
 
         <section id="asignacion" className="border-t bg-surface">
