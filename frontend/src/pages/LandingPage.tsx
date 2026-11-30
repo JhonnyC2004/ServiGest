@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Minus } from 'lucide-react';
+import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
 import { ESTADOS, PLAZOS as PLAZOS_ESTADO } from '@/lib/solicitudes';
 import Logo from '@/components/Logo';
@@ -57,9 +58,9 @@ const ROLES = [
 ];
 
 const titular = 'font-sans font-extrabold tracking-[-0.045em] text-balance';
-// Botones de la página pública: negros sólidos.
-const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
-const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+// Botones de la página pública: negros sólidos en claro; gris translúcido con borde fino en oscuro.
+const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
 const seccion = 'mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28';
 
 function Marca() {
@@ -71,14 +72,14 @@ function Marca() {
   );
 }
 
-// Ilustración propia guardada como máscara: las líneas toman el color del texto
-// y el papel queda transparente.
+// Ilustración propia guardada como máscara: las líneas toman el color del texto,
+// negras en el tema claro y claras en el oscuro, y el papel queda transparente.
 function Ilustracion() {
   return (
     <div
       role="img"
       aria-label="Ilustración: un técnico en scooter, con su caja de herramientas, un router y un cable, va por una calle con palmeras hacia la siguiente solicitud."
-      className="landing-entrada aspect-[1122/767] w-full bg-foreground [animation-delay:120ms] [mask-image:url(/ilustraciones/tecnico-en-camino.png)] [mask-size:100%_100%]"
+      className="landing-entrada aspect-[1122/767] w-full bg-foreground [animation-delay:120ms] [mask-image:url(/ilustraciones/tecnico-en-camino.png)] [mask-size:100%_100%] dark:opacity-90"
     />
   );
 }
@@ -257,13 +258,14 @@ export default function LandingPage() {
             <a className="transition-colors hover:text-foreground" href="#roles">Roles</a>
           </nav>
           <div className="flex items-center gap-2">
+            <BotonTema />
             <Link className={botonNav} to="/login">Iniciar sesión</Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:py-16">
+        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:py-16">
           <div className="landing-entrada">
             <h1 className={`${titular} text-[2.75rem] leading-[1] sm:text-6xl lg:text-[4.75rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
             <p className="mt-6 max-w-[44ch] text-lg leading-7 text-muted-foreground">

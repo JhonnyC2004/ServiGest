@@ -167,6 +167,9 @@ export default function PanelMarca() {
       else cuadro = requestAnimationFrame(ciclo);
     });
     tamano.observe(el);
+    // El tema cambia la clase .dark del documento: se vuelven a leer los colores.
+    const tema = new MutationObserver(() => { leerColores(); if (quieto && ancho) dibujar(3); });
+    tema.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     if (!quieto) {
       zona.addEventListener('pointermove', mover);
       zona.addEventListener('pointerleave', salir);
@@ -174,13 +177,14 @@ export default function PanelMarca() {
     return () => {
       cancelAnimationFrame(cuadro);
       tamano.disconnect();
+      tema.disconnect();
       zona.removeEventListener('pointermove', mover);
       zona.removeEventListener('pointerleave', salir);
     };
   }, []);
 
   return (
-    <aside ref={panel} aria-label="Qué es ServiGest" className="relative isolate hidden overflow-hidden border-l bg-muted lg:block">
+    <aside ref={panel} aria-label="Qué es ServiGest" className="relative isolate hidden overflow-hidden border-l bg-muted lg:block dark:bg-card">
       <canvas ref={ref} aria-hidden="true" className="absolute inset-0 -z-10 size-full" />
       <div ref={tarjeta} className="absolute bottom-6 left-6 max-w-[min(380px,calc(100%-3rem))] rounded-[14px] border bg-background px-5 py-4 shadow-[var(--elev)]">
         <h2 className="text-xl leading-[26px] font-extrabold tracking-[-0.035em] text-balance">Cada solicitud con responsable, estado y plazo</h2>
