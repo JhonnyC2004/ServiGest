@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Minus } from 'lucide-react';
+import { ArrowRight, Check, ClipboardCheck, Minus, ShieldCheck, UserRound, Wrench } from 'lucide-react';
 import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
-import { ESTADOS, PLAZOS as PLAZOS_ESTADO } from '@/lib/solicitudes';
+import { ESTADOS, PLAZOS as PLAZOS_ESTADO, tonoPrioridad } from '@/lib/solicitudes';
 import Logo from '@/components/Logo';
 
 // Todo lo que se ve aquí es contenido de demostración o reglas reales del sistema
@@ -43,25 +43,39 @@ const TECNICOS = [
   { nombre: 'Diego Paredes', esp: 'Climatización, Electricidad', carga: '1 / 5', motivo: 'No disponible' },
 ];
 
+// «Por vencer» empieza con el 20 % del plazo restante (docs/tecnico/03-estados-y-reglas.md).
 const PLAZOS = [
-  { prioridad: 'Crítica', horas: '4 h', ejemplo: 'Servidor caído, sede sin red' },
-  { prioridad: 'Alta', horas: '8 h', ejemplo: 'Cuarto de servidores sin climatización' },
-  { prioridad: 'Media', horas: '24 h', ejemplo: 'Impresora de un área fuera de servicio' },
-  { prioridad: 'Baja', horas: '72 h', ejemplo: 'Cambio de un periférico' },
+  { prioridad: 'Crítica', horas: '4 h', aviso: '48 min', ejemplo: 'Servidor caído, sede sin red' },
+  { prioridad: 'Alta', horas: '8 h', aviso: '1 h 36 min', ejemplo: 'Cuarto de servidores sin climatización' },
+  { prioridad: 'Media', horas: '24 h', aviso: '4 h 48 min', ejemplo: 'Impresora de un área fuera de servicio' },
+  { prioridad: 'Baja', horas: '72 h', aviso: '14 h 24 min', ejemplo: 'Cambio de un periférico' },
 ];
 
 const ROLES = [
-  { rol: 'Cliente', que: 'Registra solicitudes, sigue su estado y responde cuando el técnico pide información.' },
-  { rol: 'Coordinador', que: 'Aprueba, asigna y reasigna, vigila los plazos y cierra lo resuelto.' },
-  { rol: 'Técnico', que: 'Atiende lo que tiene asignado y documenta la resolución.' },
-  { rol: 'Administrador', que: 'Crea usuarios, clientes y sedes, técnicos, catálogos y los plazos por prioridad.' },
+  { rol: 'Cliente', icono: UserRound, que: 'Registra solicitudes, sigue su estado y responde cuando el técnico pide información.' },
+  { rol: 'Coordinador', icono: ClipboardCheck, que: 'Aprueba, asigna y reasigna, vigila los plazos y cierra lo resuelto.' },
+  { rol: 'Técnico', icono: Wrench, que: 'Atiende lo que tiene asignado y documenta la resolución.' },
+  { rol: 'Administrador', icono: ShieldCheck, que: 'Crea usuarios, clientes y sedes, técnicos, catálogos y los plazos por prioridad.' },
 ];
 
-const titular = 'font-sans font-extrabold tracking-[-0.045em] text-balance';
-// Botones de la página pública: negros sólidos en claro; gris translúcido con borde fino en oscuro.
-const boton = 'inline-flex h-11 items-center justify-center rounded-[14px] border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
-const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground dark:hover:bg-foreground/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
-const seccion = 'mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28';
+const CONDICIONES = ['Tiene la especialidad que exige la categoría.', 'Está disponible.', 'Su carga activa está por debajo del máximo.'];
+
+// Titulares en serif fina con un degradado
+// del color del texto hacia su mitad, que apaga el final de cada línea.
+const titular = 'font-display font-normal tracking-[-0.025em] text-balance bg-linear-to-br from-foreground from-30% to-foreground/55 bg-clip-text pb-[0.06em] text-transparent';
+// Botones de la página pública: negros sólidos en claro; casi transparentes con borde fino en oscuro.
+const boton = 'inline-flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-foreground bg-foreground px-5 text-md font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/10 dark:bg-foreground/[0.07] dark:text-foreground dark:hover:bg-foreground/[0.12] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const botonNav = 'inline-flex h-9 items-center justify-center rounded-xl border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-colors duration-150 hover:bg-foreground/85 dark:border-foreground/10 dark:bg-foreground/[0.07] dark:text-foreground dark:hover:bg-foreground/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground';
+const seccion = 'mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-36';
+
+function Encabezado({ titulo, texto }: { titulo: string; texto?: string }) {
+  return (
+    <div className="mx-auto max-w-3xl text-center">
+      <h2 className={`${titular} text-[2.5rem] leading-[1.06] md:text-[3.5rem] md:leading-[1.04]`}>{titulo}</h2>
+      {texto && <p className="mx-auto mt-5 max-w-[56ch] text-lg leading-7 text-pretty text-muted-foreground">{texto}</p>}
+    </div>
+  );
+}
 
 function Marca() {
   return (
@@ -72,15 +86,59 @@ function Marca() {
   );
 }
 
-// Ilustración propia guardada como máscara: las líneas toman el color del texto,
-// negras en el tema claro y claras en el oscuro, y el papel queda transparente.
-function Ilustracion() {
+// Mismo trazado que Logo.tsx. Capas apiladas en profundidad dan el grosor; la cara de delante lleva
+// la luz, un grano fino y un filo claro arriba a la izquierda.
+const SIMBOLO = 'M10 4h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6ZM12 11h16v4H12ZM4 17h16v4H4Z';
+const CAPAS = 26;
+
+function Bloque3D() {
+  const escena = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = escena.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; // jsdom no tiene matchMedia
+    const mover = (e: PointerEvent) => {
+      el.style.setProperty('--gx', `${((0.5 - e.clientY / window.innerHeight) * 10).toFixed(2)}deg`);
+      el.style.setProperty('--gy', `${((e.clientX / window.innerWidth - 0.5) * 14).toFixed(2)}deg`);
+    };
+    window.addEventListener('pointermove', mover);
+    return () => window.removeEventListener('pointermove', mover);
+  }, []);
+
   return (
-    <div
-      role="img"
-      aria-label="Ilustración: un técnico en scooter, con su caja de herramientas, un router y un cable, va por una calle con palmeras hacia la siguiente solicitud."
-      className="landing-entrada aspect-[1122/767] w-full bg-foreground [animation-delay:120ms] [mask-image:url(/ilustraciones/tecnico-en-camino.png)] [mask-size:100%_100%] dark:opacity-90"
-    />
+    <div aria-hidden="true" className="landing-entrada relative mx-auto aspect-square w-full max-w-[300px] [animation-delay:120ms] [perspective:1400px] lg:max-w-[440px]">
+      <div className="absolute inset-x-[18%] bottom-[4%] h-[10%] rounded-[50%] bg-black/30 blur-2xl dark:bg-black" />
+      <div className="bloque-flota absolute inset-[13%] [transform-style:preserve-3d]">
+        <div ref={escena} className="bloque-giro absolute inset-0 [transform-style:preserve-3d]">
+          {Array.from({ length: CAPAS }, (_, i) => (
+            <svg key={i} viewBox="3.5 3.5 25 25" className="absolute inset-0 size-full" style={{ transform: `translateZ(${(i - CAPAS) * 2}px)` }}>
+              <path d={SIMBOLO} fillRule="evenodd" fill={`hsl(0 0% ${3 + i * 0.42}%)`} />
+            </svg>
+          ))}
+          <svg viewBox="3.5 3.5 25 25" className="absolute inset-0 size-full">
+            <defs>
+              <linearGradient id="bloque-cara" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#3b3b3b" />
+                <stop offset="0.45" stopColor="#141414" />
+                <stop offset="1" stopColor="#050505" />
+              </linearGradient>
+              <linearGradient id="bloque-filo" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+                <stop offset="0.55" stopColor="#fff" stopOpacity="0.04" />
+              </linearGradient>
+              <filter id="bloque-grano" x="0" y="0" width="1" height="1">
+                <feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="2" stitchTiles="stitch" />
+                <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 0" />
+                <feComposite in2="SourceGraphic" operator="in" />
+              </filter>
+            </defs>
+            <path d={SIMBOLO} fillRule="evenodd" fill="url(#bloque-cara)" />
+            <path d={SIMBOLO} fillRule="evenodd" fill="#000" filter="url(#bloque-grano)" />
+            <path d={SIMBOLO} fillRule="evenodd" fill="none" stroke="url(#bloque-filo)" strokeWidth="0.14" />
+          </svg>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -196,12 +254,12 @@ function Flujo() {
   return (
     <div ref={zona} className="fijo:h-[calc(100dvh-3.5rem+260vh)]">
       <div className={`${seccion} fijo:sticky fijo:top-14 fijo:flex fijo:h-[calc(100dvh-3.5rem)] fijo:flex-col fijo:justify-center fijo:py-6`}>
-        <h2 className={`${titular} max-w-[18ch] text-4xl leading-[1.1] md:text-5xl fijo:max-w-none fijo:text-3xl`}>Seis estados, y en cada uno se sabe a quién le toca.</h2>
-        <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground fijo:hidden">
+        <h2 className={`${titular} mx-auto max-w-[18ch] text-center text-[2.5rem] leading-[1.06] md:text-[3.5rem] md:leading-[1.04] fijo:max-w-none fijo:text-[2.75rem]`}>Seis estados, y en cada uno se sabe a quién le toca.</h2>
+        <p className="mx-auto mt-5 max-w-[56ch] text-center text-lg leading-7 text-muted-foreground fijo:hidden">
           Solo se ofrecen los cambios válidos, y cada uno queda en el historial.
         </p>
 
-        <ol className="mt-12 max-w-xl space-y-14 fijo:hidden">
+        <ol className="mx-auto mt-14 max-w-xl space-y-16 fijo:hidden">
           {FLUJO.map((p, i) => (
             <li key={p.estado}>
               <Dibujo n={i + 1} className="size-20" />
@@ -247,7 +305,7 @@ function Flujo() {
 
 export default function LandingPage() {
   return (
-    <div className="landing min-h-screen bg-background">
+    <div className="landing min-h-screen overflow-x-clip bg-background">
       <header className="sticky top-0 z-20 border-b border-transparent bg-background/85 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
           <Link to="/" aria-label="ServiGest, inicio"><Marca /></Link>
@@ -265,124 +323,136 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:px-8 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:py-16">
+        <section className="landing-hero relative mx-auto grid max-w-6xl items-center gap-6 px-5 pt-14 pb-16 md:px-8 lg:min-h-[calc(100dvh-56px)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10 lg:py-12">
           <div className="landing-entrada">
-            <h1 className={`${titular} text-[2.75rem] leading-[1] sm:text-6xl lg:text-[4.75rem]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
-            <p className="mt-6 max-w-[44ch] text-lg leading-7 text-muted-foreground">
+            <h1 className={`${titular} text-[3.25rem] leading-[1] sm:text-7xl lg:text-[5.5rem] lg:leading-[0.98]`}>Servicio técnico <br className="hidden sm:block" />sin cabos sueltos</h1>
+            <p className="mt-7 max-w-[44ch] text-lg leading-7 text-muted-foreground">
               Cada solicitud con responsable, estado y plazo. Del registro al cierre, sin perder ninguna.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <a href="#flujo" className="group inline-flex items-center gap-1.5 text-md font-semibold text-muted-foreground transition-colors hover:text-foreground">
+            <div className="mt-9">
+              <a href="#flujo" className={`group ${boton}`}>
                 Ver cómo funciona
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
           </div>
-          <Ilustracion />
+          <Bloque3D />
         </section>
 
-        <section id="flujo" className="border-t">
+        <section id="flujo">
           <Flujo />
         </section>
 
-        <section id="asignacion" className="border-t bg-surface">
-          <div className={`${seccion} grid items-start gap-12 lg:grid-cols-2`}>
-            <div>
-              <h2 className={`${titular} text-4xl leading-[1.1] md:text-5xl`}>Asignar no es elegir un nombre de una lista.</h2>
-              <p className="mt-5 max-w-[52ch] text-md leading-6 text-muted-foreground">
-                Un técnico solo recibe una solicitud si cumple tres condiciones.
-              </p>
-              <ul className="mt-8 space-y-3 text-sm">
-                {['Tiene la especialidad que exige la categoría.', 'Está disponible.', 'Su carga de solicitudes activas está por debajo del máximo.'].map((t) => (
-                  <li key={t} className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-[var(--tone-success-fg)]" strokeWidth={2} aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-sm text-muted-foreground">Reasignar exige además una justificación escrita.</p>
-            </div>
-            <div className="rounded-xl border bg-card">
-              <p className="border-b px-4 py-3 text-sm font-semibold">Asignar técnico · Aire acondicionado</p>
-              <ul>
-                {TECNICOS.map((t) => (
-                  <li key={t.nombre} className={`flex items-center justify-between gap-3 border-b px-4 py-2.5 text-sm last:border-b-0 ${t.motivo ? 'text-muted-foreground' : ''}`}>
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      {t.motivo
-                        ? <Minus className="size-4 shrink-0 text-faint" strokeWidth={1.75} aria-hidden="true" />
-                        : <Check className="size-4 shrink-0 text-[var(--tone-success-fg)]" strokeWidth={2} aria-hidden="true" />}
-                      <span className="min-w-0">
-                        <span className={`block truncate ${t.motivo ? '' : 'font-medium text-foreground'}`}>{t.nombre}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{t.esp}</span>
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-xs">
-                      <span className="tnum block">{t.carga} activas</span>
-                      <span className={t.motivo ? '' : 'text-[var(--tone-success-fg)]'}>{t.motivo || 'Apto'}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="border-t px-4 py-2 text-xs text-faint">Datos de demostración</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="plazos" className="border-t">
+        <section id="asignacion">
           <div className={seccion}>
-            <h2 className={`${titular} max-w-[20ch] text-4xl leading-[1.1] md:text-5xl`}>El plazo empieza a correr al registrar, no al asignar.</h2>
-            <p className="mt-5 max-w-[60ch] text-md leading-6 text-muted-foreground">
-              La prioridad fija las horas. Con menos del 20 % restante, pasa a «Por vencer».
-            </p>
-            <div className="mt-10 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-left text-sm">
-                <thead>
-                  <tr className="border-b text-xs font-medium text-muted-foreground">
-                    <th scope="col" className="py-2 pr-4 font-medium">Prioridad</th>
-                    <th scope="col" className="py-2 pr-4 font-medium">Plazo</th>
-                    <th scope="col" className="py-2 font-medium">Por ejemplo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PLAZOS.map((p) => (
-                    <tr key={p.prioridad} className="border-b">
-                      <th scope="row" className="py-3 pr-4 font-medium">{p.prioridad}</th>
-                      <td className="py-3 pr-4 font-mono">{p.horas}</td>
-                      <td className="py-3 text-muted-foreground">{p.ejemplo}</td>
+            <Encabezado titulo="Asignar no es elegir un nombre de una lista." texto="Un técnico solo recibe una solicitud si cumple tres condiciones. Reasignar exige además una justificación escrita." />
+            <ul className="mx-auto mt-9 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
+              {CONDICIONES.map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="size-4 shrink-0 text-[var(--tone-success-fg)]" strokeWidth={2} aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <div className="mx-auto mt-14 max-w-4xl overflow-hidden rounded-xl border bg-card shadow-[var(--elev)]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-5 py-3.5">
+                <p className="text-sm font-semibold">Asignar técnico</p>
+                <p className="text-sm text-muted-foreground">SOL-0142 · Climatización</p>
+                <p className="ml-auto text-xs text-faint">Datos de demostración</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b text-xs text-muted-foreground">
+                      <th scope="col" className="px-5 py-2.5 font-medium">Técnico</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Especialidades</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Activas</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Resultado</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {TECNICOS.map((t) => (
+                      <tr key={t.nombre} className={`border-b last:border-b-0 ${t.motivo ? 'text-muted-foreground' : ''}`}>
+                        <th scope="row" className={`px-5 py-3 ${t.motivo ? 'font-normal' : 'font-medium'}`}>{t.nombre}</th>
+                        <td className="px-5 py-3">{t.esp}</td>
+                        <td className="tnum px-5 py-3">{t.carga}</td>
+                        <td className="px-5 py-3">
+                          <span className={`inline-flex items-center gap-1.5 ${t.motivo ? '' : 'font-medium text-[var(--tone-success-fg)]'}`}>
+                            {t.motivo
+                              ? <Minus className="size-4 shrink-0 text-faint" strokeWidth={1.75} aria-hidden="true" />
+                              : <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />}
+                            {t.motivo || 'Apto'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="roles" className="border-t bg-surface">
+        <section id="plazos">
           <div className={seccion}>
-            <h2 className={`${titular} max-w-[18ch] text-4xl leading-[1.1] md:text-5xl`}>Una sola aplicación, cuatro formas de usarla.</h2>
-            <dl className="mt-12">
-              {ROLES.map((r) => (
-                <div key={r.rol} className="grid gap-1 border-t py-5 sm:grid-cols-[200px_1fr] sm:gap-8">
-                  <dt className="text-md font-semibold">{r.rol}</dt>
-                  <dd className="max-w-[60ch] text-md leading-6 text-muted-foreground">{r.que}</dd>
+            <Encabezado titulo="El plazo empieza a correr al registrar, no al asignar." texto="La prioridad fija las horas. Con menos del 20 % restante, la solicitud pasa a «Por vencer»." />
+            <div className="mx-auto mt-14 max-w-4xl overflow-hidden rounded-xl border bg-card shadow-[var(--elev)]">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b text-xs text-muted-foreground">
+                      <th scope="col" className="px-5 py-2.5 font-medium">Prioridad</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Plazo</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Por vencer en los últimos</th>
+                      <th scope="col" className="px-5 py-2.5 font-medium">Por ejemplo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PLAZOS.map((p) => (
+                      <tr key={p.prioridad} className="border-b last:border-b-0">
+                        <th scope="row" className="px-5 py-3.5 font-normal"><Pildora tono={tonoPrioridad(p.prioridad)}>{p.prioridad}</Pildora></th>
+                        <td className="tnum px-5 py-3.5 font-mono">{p.horas}</td>
+                        <td className="tnum px-5 py-3.5 font-mono text-muted-foreground">{p.aviso}</td>
+                        <td className="px-5 py-3.5 text-muted-foreground">{p.ejemplo}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="roles">
+          <div className={seccion}>
+            <Encabezado titulo="Una sola aplicación, cuatro formas de usarla." />
+            <dl className="mx-auto mt-16 grid max-w-5xl gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {ROLES.map(({ rol, icono: Icono, que }) => (
+                <div key={rol}>
+                  <Icono className="size-5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                  <dt className="mt-4 text-md font-semibold">{rol}</dt>
+                  <dd className="mt-1.5 text-sm leading-6 text-muted-foreground">{que}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        <section className="border-t">
-          <div className={`${seccion} text-center`}>
-            <h2 className={`${titular} mx-auto max-w-[16ch] text-4xl leading-[1.1] md:text-6xl`}>Entra con la cuenta que te dieron.</h2>
-            <p className="mt-4 text-sm text-muted-foreground">Las cuentas las crea el administrador. No hay registro público.</p>
-            <div className="mt-8 flex justify-center">
+        <section className="relative overflow-hidden">
+          <div className={`${seccion} relative z-10 pb-10 text-center md:pb-12`}>
+            <h2 className={`${titular} mx-auto max-w-[14ch] text-5xl leading-[1.04] md:text-7xl md:leading-[1.02]`}>Entra con la cuenta que te dieron.</h2>
+            <p className="mt-5 text-md text-muted-foreground">Las cuentas las crea el administrador. No hay registro público.</p>
+            <div className="mt-9 flex justify-center">
               <Link className={boton} to="/login">Iniciar sesión</Link>
             </div>
           </div>
+          <p aria-hidden="true" className="pointer-events-none bg-linear-to-b from-foreground/[0.11] to-transparent to-85% bg-clip-text text-center text-[clamp(4.5rem,17vw,15rem)] leading-[0.8] font-extrabold tracking-[-0.06em] whitespace-nowrap text-transparent select-none">
+            ServiGest
+          </p>
         </section>
       </main>
 
-      <footer className="border-t">
+      <footer className="border-t border-foreground/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground md:px-8">
           <Marca />
           <p>Proyecto integrador de Desarrollo de Aplicaciones Web Avanzado · Universidad de Guayaquil, 2026. ServiGest es una empresa ficticia.</p>
