@@ -450,12 +450,6 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-foreground/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground md:px-8">
-          <Marca />
-          <p>Proyecto integrador de Desarrollo de Aplicaciones Web Avanzado · Universidad de Guayaquil, 2026. ServiGest es una empresa ficticia.</p>
-        </div>
-      </footer>
     </div>
   );
 }
