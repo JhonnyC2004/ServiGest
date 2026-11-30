@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ClipboardCheck, Minus, ShieldCheck, UserRound, Wrench } from 'lucide-react';
-import BotonTema from '@/components/BotonTema';
 import Pildora from '@/components/Pildora';
 import { ESTADOS, PLAZOS as PLAZOS_ESTADO, tonoPrioridad } from '@/lib/solicitudes';
 import Logo from '@/components/Logo';
@@ -316,7 +315,6 @@ export default function LandingPage() {
             <a className="transition-colors hover:text-foreground" href="#roles">Roles</a>
           </nav>
           <div className="flex items-center gap-2">
-            <BotonTema />
             <Link className={botonNav} to="/login">Iniciar sesión</Link>
           </div>
         </div>

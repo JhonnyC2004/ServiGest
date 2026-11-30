@@ -114,7 +114,7 @@
     color-scheme: light;
 }
 
-/* Oscuro (por defecto: lo fija el script de index.html) */
+/* Oscuro: el único tema; la clase .dark está fija en index.html */
 .dark {
     --background: #000000;
     --surface: #050505;
