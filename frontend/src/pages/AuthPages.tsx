@@ -28,12 +28,6 @@ function AuthLayout({ title, description, children, wide = false }: { title: str
     <div className="min-h-dvh bg-background">
       <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
         <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-8 lg:pt-6 lg:pb-6">
-          <div className="flex h-9 items-center">
-            <Link to="/" className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight">
-              <Logo className="size-5" />
-              ServiGest
-            </Link>
-          </div>
           <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center py-10">
             {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
             <div key={title} className={`tab-panel-enter w-full ${wide ? 'max-w-[420px]' : 'max-w-[400px]'}`}>
