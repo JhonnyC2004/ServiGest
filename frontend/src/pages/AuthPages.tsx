@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CircleAlert, CornerDownLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ChevronLeft, CircleAlert, CornerDownLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { ApiRequestError, apiRequest } from '@/api/admin';
 import { useAuth, type AuthSession, type UserRole } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
-import Logo from '@/components/Logo';
 import PanelMarca from '@/components/PanelMarca';
 
 const fieldClass = 'campo mt-1 h-10 px-3 text-sm';
@@ -28,6 +27,12 @@ function AuthLayout({ title, description, children, wide = false }: { title: str
     <div className="min-h-dvh bg-background">
       <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
         <div className="flex min-w-0 flex-col px-5 pt-3 pb-4 lg:px-8 lg:pt-6 lg:pb-6">
+          <div className="flex h-9 items-center">
+            <Link to="/" className="group -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <ChevronLeft className="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" strokeWidth={1.75} aria-hidden="true" />
+              Inicio
+            </Link>
+          </div>
           <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center py-10">
             {/* La clave por título vuelve a montar el bloque al cambiar de paso: anima y aplica autoFocus. */}
             <div key={title} className={`tab-panel-enter w-full ${wide ? 'max-w-[420px]' : 'max-w-[400px]'}`}>
