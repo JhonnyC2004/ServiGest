@@ -1,15 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { ApiRequestError } from '@/api/admin';
 import { listarSolicitudes, type EstadoCodigo, type Solicitud } from '@/api/solicitudes';
 import { useAuth } from '@/auth/AuthContext';
 import Pildora from '@/components/Pildora';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { ESTADOS, PLAZOS, fechaHora, tonoPrioridad } from '@/lib/solicitudes';
 
 const LIMITE = 10;
-const campo = 'h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
+// .campo fija width:100%; el ancho lo pone cada <label>.
+const fecha = 'flex w-44 items-center gap-2 text-xs text-muted-foreground max-md:w-full';
+const celda = 'whitespace-nowrap px-2.5';
 const TITULOS = { cliente: 'Mis solicitudes', tecnico: 'Asignadas a mí', coordinador: 'Solicitudes', admin: 'Solicitudes' };
 const vacio = { q: '', estado: '', desde: '', hasta: '' };
 
@@ -56,59 +58,59 @@ function SolicitudesPage() {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Solicitudes</p>
-          <h1 className="mt-1 text-xl font-medium">{TITULOS[rol]}</h1>
-        </div>
-        {(rol === 'cliente' || rol === 'coordinador') && <Button asChild><Link to="/solicitudes/nueva">Nueva solicitud</Link></Button>}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold tracking-tight">{TITULOS[rol]}</h1>
+        {(rol === 'cliente' || rol === 'coordinador') && (
+          <Button asChild><Link to="/solicitudes/nueva"><Plus strokeWidth={1.75} className="size-4" aria-hidden="true" />Nueva solicitud</Link></Button>
+        )}
       </header>
 
-      <form onSubmit={aplicar} className="flex flex-wrap items-end gap-3" aria-label="Filtros de solicitudes">
-        <label className="text-sm font-medium">Buscar
-          <input className={`${campo} mt-1 block w-60`} placeholder="Código, equipo o descripción" value={borrador.q} onChange={(e) => setBorrador({ ...borrador, q: e.target.value })} />
+      <form onSubmit={aplicar} className="flex flex-wrap items-center gap-2" aria-label="Filtros de solicitudes">
+        <label className="w-64 max-md:w-full">
+          <span className="sr-only">Buscar</span>
+          <input className="campo" placeholder="Código, equipo o descripción" value={borrador.q} onChange={(e) => setBorrador({ ...borrador, q: e.target.value })} />
         </label>
-        <label className="text-sm font-medium">Estado
-          <select className={`${campo} mt-1 block`} value={borrador.estado} onChange={(e) => setBorrador({ ...borrador, estado: e.target.value })}>
-            <option value="">Todos</option>
+        <label className="w-52 max-md:w-full">
+          <span className="sr-only">Estado</span>
+          <select className="campo" value={borrador.estado} onChange={(e) => setBorrador({ ...borrador, estado: e.target.value })}>
+            <option value="">Todos los estados</option>
             {(Object.keys(ESTADOS) as EstadoCodigo[]).map((codigo) => <option key={codigo} value={codigo}>{ESTADOS[codigo].nombre}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium">Desde
-          <input type="date" className={`${campo} mt-1 block`} value={borrador.desde} max={borrador.hasta || undefined} onChange={(e) => setBorrador({ ...borrador, desde: e.target.value })} />
+        <label className={fecha}>Desde
+          <input type="date" className="campo min-w-0 flex-1" value={borrador.desde} max={borrador.hasta || undefined} onChange={(e) => setBorrador({ ...borrador, desde: e.target.value })} />
         </label>
-        <label className="text-sm font-medium">Hasta
-          <input type="date" className={`${campo} mt-1 block`} value={borrador.hasta} min={borrador.desde || undefined} onChange={(e) => setBorrador({ ...borrador, hasta: e.target.value })} />
+        <label className={fecha}>Hasta
+          <input type="date" className="campo min-w-0 flex-1" value={borrador.hasta} min={borrador.desde || undefined} onChange={(e) => setBorrador({ ...borrador, hasta: e.target.value })} />
         </label>
         <Button type="submit" variant="outline">Filtrar</Button>
         {hayFiltros && <Button type="button" variant="ghost" onClick={() => { setBorrador(vacio); setFiltros(vacio); setPage(1); }}>Limpiar</Button>}
       </form>
 
-      <Card>
-        <CardContent className="p-0">
-          {error ? (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-6 text-sm">
-              <span>{error}</span>
-              <Button type="button" variant="outline" onClick={() => setIntento((n) => n + 1)}>Reintentar</Button>
-            </div>
-          ) : loading && !items.length ? (
-            <p role="status" className="p-6 text-sm text-muted-foreground">Cargando solicitudes…</p>
-          ) : !items.length ? (
-            <div className="p-6 text-sm">
-              <p className="font-medium">{hayFiltros ? 'Ninguna solicitud coincide con los filtros.' : 'Todavía no hay solicitudes.'}</p>
-              <p className="mt-1 text-muted-foreground">
-                {hayFiltros ? 'Prueba con otros filtros o límpialos.' : rol === 'tecnico' ? 'Aquí verás las solicitudes que te asignen.' : 'Cuando se registre una, aparecerá aquí.'}
-              </p>
-            </div>
-          ) : (
-            <>
+      <div className="overflow-hidden rounded-xl border bg-card">
+        {error ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+            <span>{error}</span>
+            <Button type="button" variant="outline" onClick={() => setIntento((n) => n + 1)}>Reintentar</Button>
+          </div>
+        ) : loading && !items.length ? (
+          <p role="status" className="px-4 py-3 text-sm text-muted-foreground">Cargando solicitudes…</p>
+        ) : !items.length ? (
+          <div className="px-4 py-8 text-sm">
+            <p className="font-medium">{hayFiltros ? 'Ninguna solicitud coincide con los filtros.' : 'Todavía no hay solicitudes.'}</p>
+            <p className="mt-1 text-muted-foreground">
+              {hayFiltros ? 'Prueba con otros filtros o límpialos.' : rol === 'tecnico' ? 'Aquí verás las solicitudes que te asignen.' : 'Cuando se registre una, aparecerá aquí.'}
+            </p>
+          </div>
+        ) : (
+          <>
             {/* En celular, tarjetas: estado y plazo a la vista sin deslizar la tabla de lado. */}
             <ul className="divide-y md:hidden" aria-busy={loading}>
               {items.map((s) => (
                 <li key={s.id}>
-                  <Link to={`/solicitudes/${s.id}`} className="block space-y-2 px-4 py-3 hover:bg-accent">
+                  <Link to={`/solicitudes/${s.id}`} className="block space-y-1.5 px-4 py-3 hover:bg-accent/50">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm text-primary">{s.codigo}</span>
+                      <span className="font-mono text-xs text-accent-text">{s.codigo}</span>
                       <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
                     </div>
                     <p className="text-sm font-medium">{s.equipo}</p>
@@ -123,46 +125,49 @@ function SolicitudesPage() {
               ))}
             </ul>
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[52rem] text-left text-sm" aria-busy={loading}>
-                <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-3">Código</th>
-                    <th className="px-3 py-3">Equipo</th>
-                    {rol !== 'cliente' && <th className="px-3 py-3">Cliente</th>}
-                    <th className="px-3 py-3">Estado</th>
-                    <th className="px-3 py-3">Prioridad</th>
-                    <th className="px-3 py-3">Plazo</th>
-                    {rol !== 'tecnico' && <th className="px-3 py-3">Técnico</th>}
+              <table className="w-full min-w-[56rem] text-left text-sm" aria-busy={loading}>
+                <thead className="border-b text-xs text-muted-foreground">
+                  <tr className="h-8">
+                    <th className={`${celda} font-medium`}>Código</th>
+                    <th className={`${celda} font-medium`}>Equipo</th>
+                    {rol !== 'cliente' && <th className={`${celda} font-medium`}>Cliente</th>}
+                    <th className={`${celda} font-medium`}>Estado</th>
+                    <th className={`${celda} font-medium`}>Prioridad</th>
+                    <th className={`${celda} font-medium`}>Plazo</th>
+                    {rol !== 'tecnico' && <th className={`${celda} font-medium`}>Técnico</th>}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y">
                   {items.map((s) => (
-                    <tr key={s.id} className="border-t hover:bg-accent">
-                      <td className="whitespace-nowrap px-3 py-3 font-mono"><Link className="text-primary hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link></td>
-                      <td className="px-3 py-3"><span className="font-medium">{s.equipo}</span><div className="text-muted-foreground">{s.categoria.nombre} · {s.sede.nombre}</div></td>
-                      {rol !== 'cliente' && <td className="px-3 py-3">{s.cliente.razonSocial}</td>}
-                      <td className="px-3 py-3"><Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora></td>
-                      <td className="px-3 py-3"><Pildora tono={tonoPrioridad(s.prioridad)}>{s.prioridad}</Pildora></td>
-                      <td className="px-3 py-3">
-                        {s.estadoPlazo && <Pildora tono={PLAZOS[s.estadoPlazo].tono}>{PLAZOS[s.estadoPlazo].nombre}</Pildora>}
-                        <div className="mt-1 font-mono text-xs text-muted-foreground">{fechaHora(s.fechaLimite)}</div>
+                    <tr key={s.id} className="h-9 hover:bg-accent/50">
+                      <td className={`${celda} font-mono text-xs`}><Link className="text-accent-text hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link></td>
+                      <td className={`${celda} max-w-44 truncate`}><span className="font-medium">{s.equipo}</span><span className="ml-2 text-muted-foreground">{s.categoria.nombre} · {s.sede.nombre}</span></td>
+                      {rol !== 'cliente' && <td className={`${celda} max-w-36 truncate`}>{s.cliente.razonSocial}</td>}
+                      <td className={celda}><Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora></td>
+                      <td className={celda}><Pildora tono={tonoPrioridad(s.prioridad)}>{s.prioridad}</Pildora></td>
+                      <td className={celda}>
+                        <span className="flex items-center gap-2">
+                          {s.estadoPlazo && <Pildora tono={PLAZOS[s.estadoPlazo].tono}>{PLAZOS[s.estadoPlazo].nombre}</Pildora>}
+                          <span className="font-mono text-xs text-muted-foreground">{fechaHora(s.fechaLimite)}</span>
+                        </span>
                       </td>
-                      {rol !== 'tecnico' && <td className="px-3 py-3">{s.tecnico?.nombre ?? <span className="text-muted-foreground">Sin asignar</span>}</td>}
+                      {rol !== 'tecnico' && <td className={`${celda} max-w-40 truncate`}>{s.tecnico?.nombre ?? <span className="text-muted-foreground">Sin asignar</span>}</td>}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+          </>
+        )}
+      </div>
 
       {total > LIMITE && (
-        <nav className="flex items-center gap-3" aria-label="Paginación">
-          <Button type="button" variant="outline" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
-          <span className="text-sm">Página {page} de {Math.ceil(total / LIMITE)} · {total} solicitudes</span>
-          <Button type="button" variant="outline" disabled={page * LIMITE >= total || loading} onClick={() => setPage((p) => p + 1)}>Siguiente</Button>
+        <nav className="flex items-center justify-between gap-3" aria-label="Paginación">
+          <span className="tnum text-xs text-muted-foreground">Página {page} de {Math.ceil(total / LIMITE)} · {total} solicitudes</span>
+          <span className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>Anterior</Button>
+            <Button type="button" variant="outline" size="sm" disabled={page * LIMITE >= total || loading} onClick={() => setPage((p) => p + 1)}>Siguiente</Button>
+          </span>
         </nav>
       )}
     </>

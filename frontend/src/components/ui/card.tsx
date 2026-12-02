@@ -1,4 +1,4 @@
-// Ajustado al sistema visual (docs/ux/06-sistema-visual.md §7): radio 14, relleno 16, separación 12.
+// Ajustado al sistema visual (docs/ux/06-sistema-visual.md §7): radio 8, borde fino, sin sombra.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -7,7 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card py-4 text-card-foreground shadow-[0_1px_3px_#00000008] dark:shadow-none",
+        "flex flex-col gap-3 rounded-xl border bg-card py-4 text-card-foreground",
         className
       )}
       {...props}
@@ -32,7 +32,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("text-md font-semibold", className)}
+      className={cn("text-sm font-semibold", className)}
       {...props}
     />
   )

@@ -40,7 +40,7 @@ Revisiones formativas: fin de semana 2 (arquitectura y API) y fin de semana 4 (i
 | T-21 Pruebas unitarias de reglas | Hecho | Reglas 1 a 6 y 8 |
 | T-22 Pruebas de integración y autorización por rol | Hecho | Suite completa verificada: 29 pruebas de integración pasaron contra `db_test` en `localhost:5433`, incluidas comprobaciones de autorización por rol |
 | T-19 Notificaciones | Hecho | API, flujo SSE en vivo, campana con contador y recarga del detalle sin refrescar (requisito 5.5) |
-| T-15 Lista, nueva solicitud y detalle | Hecho | Pantallas de los cuatro roles según el diseño de Claude Design: filtros, paginación, acciones por estado y rol, modales con comentario o resolución, historial y estados de carga, vacío y error |
+| T-15 Lista, nueva solicitud y detalle | Hecho | Pantallas de los cuatro roles según el diseño del prototipo: filtros, paginación, acciones por estado y rol, modales con comentario o resolución, historial y estados de carga, vacío y error |
 | T-16 Modal asignar y tablero de carga | Hecho | `GET /tecnicos/carga`, tablero "Carga de técnicos" y carga actual en el modal de asignar |
 | T-18 Adjuntos | Hecho | Subida al registrar y desde el detalle, lista y descarga, con validación de tipo, tamaño y cantidad |
 | T-23 E2E | Hecho | `frontend/e2e/app.spec.ts`: "registro → asignación → atención" y "consulta → seguimiento → cierre" |

@@ -1,3 +1,4 @@
+import { Check, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiRequestError } from '@/api/admin';
@@ -6,11 +7,10 @@ import { listarCategorias, listarClientes, listarSolicitudes, listarTecnicos, ty
 import { useAuth, type AuthUser } from '@/auth/AuthContext';
 import Pildora from '@/components/Pildora';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ESTADOS, venceEn } from '@/lib/solicitudes';
 
 type Contador = { etiqueta: string; valor: number | string; enlace: string; destacado?: boolean };
-type Paso = { texto: string; enlace: string; hecho: boolean };
+type Paso = { texto: string; detalle: string; enlace: string; hecho: boolean };
 type Resumen = { contadores: Contador[]; pasos: Paso[]; recientes: Solicitud[]; proximas: Indicadores['proximasAVencer'] };
 
 const TERMINADAS = ['resuelta', 'cerrada', 'cancelada'];
@@ -33,9 +33,9 @@ async function cargarResumen(user: AuthUser): Promise<Resumen> {
       return {
         contadores,
         pasos: [
-          { texto: 'Revisar las solicitudes por aprobar', enlace: filtro('registrada'), hecho: ind.total > porEstado(ind, 'registrada') },
-          { texto: 'Conocer la carga de los técnicos', enlace: '/tecnicos/carga', hecho: asignadasAlgunaVez },
-          { texto: 'Asignar la primera solicitud', enlace: filtro('aprobada'), hecho: asignadasAlgunaVez },
+          { texto: 'Revisar las solicitudes por aprobar', detalle: 'Las registradas esperan tu aprobación.', enlace: filtro('registrada'), hecho: ind.total > porEstado(ind, 'registrada') },
+          { texto: 'Conocer la carga de los técnicos', detalle: 'Mira quién tiene cupo antes de asignar.', enlace: '/tecnicos/carga', hecho: asignadasAlgunaVez },
+          { texto: 'Asignar la primera solicitud', detalle: 'Desde el detalle de una solicitud aprobada.', enlace: filtro('aprobada'), hecho: asignadasAlgunaVez },
         ],
         recientes: [],
         proximas: ind.proximasAVencer,
@@ -45,9 +45,9 @@ async function cargarResumen(user: AuthUser): Promise<Resumen> {
     return {
       contadores,
       pasos: [
-        { texto: 'Revisar categorías y plazos por prioridad', enlace: '/admin', hecho: categorias.length > 0 },
-        { texto: 'Crear técnicos con sus especialidades', enlace: '/admin', hecho: tecnicos.length > 0 },
-        { texto: 'Crear clientes, sedes y sus usuarios', enlace: '/admin', hecho: clientes.length > 0 },
+        { texto: 'Revisar categorías y plazos por prioridad', detalle: 'Pestaña Catálogos de Clientes y catálogos.', enlace: '/admin', hecho: categorias.length > 0 },
+        { texto: 'Crear técnicos con sus especialidades', detalle: 'Pestaña Técnicos de Clientes y catálogos.', enlace: '/admin', hecho: tecnicos.length > 0 },
+        { texto: 'Crear clientes, sedes y sus usuarios', detalle: 'Pestaña Clientes de Clientes y catálogos.', enlace: '/admin', hecho: clientes.length > 0 },
       ],
       recientes: [],
       proximas: ind.proximasAVencer,
@@ -56,7 +56,7 @@ async function cargarResumen(user: AuthUser): Promise<Resumen> {
 
   // shortcut: el resumen del técnico y del cliente cuenta sus últimas 100 solicitudes; con más, usar un endpoint de conteos.
   const lista = (await listarSolicitudes(new URLSearchParams({ limit: '100' }))).data;
-  const perfil = { texto: 'Completar tu teléfono en el perfil', enlace: '/perfil', hecho: Boolean(user.telefono) };
+  const perfil = { texto: 'Completar tu teléfono en el perfil', detalle: 'Para que puedan contactarte por una solicitud.', enlace: '/perfil', hecho: Boolean(user.telefono) };
   if (user.rol === 'tecnico') {
     return {
       contadores: [
@@ -66,8 +66,8 @@ async function cargarResumen(user: AuthUser): Promise<Resumen> {
       ],
       pasos: [
         perfil,
-        { texto: 'Abrir tu primera solicitud asignada', enlace: '/solicitudes', hecho: lista.length > 0 },
-        { texto: 'Registrar avance o resolverla', enlace: '/solicitudes', hecho: lista.some((s) => s.estado !== 'asignada') },
+        { texto: 'Abrir tu primera solicitud asignada', detalle: 'La encuentras en Solicitudes.', enlace: '/solicitudes', hecho: lista.length > 0 },
+        { texto: 'Registrar avance o resolverla', detalle: 'Desde el detalle de la solicitud.', enlace: '/solicitudes', hecho: lista.some((s) => s.estado !== 'asignada') },
       ],
       recientes: lista.slice(0, 5),
       proximas: [],
@@ -81,8 +81,8 @@ async function cargarResumen(user: AuthUser): Promise<Resumen> {
     ],
     pasos: [
       perfil,
-      { texto: 'Registrar tu primera solicitud', enlace: '/solicitudes/nueva', hecho: lista.length > 0 },
-      { texto: 'Ver su estado e historial', enlace: '/solicitudes', hecho: lista.some((s) => s.estado !== 'registrada') },
+      { texto: 'Registrar tu primera solicitud', detalle: 'Cuenta qué falla y en qué equipo.', enlace: '/solicitudes/nueva', hecho: lista.length > 0 },
+      { texto: 'Ver su estado e historial', detalle: 'Cada cambio queda en el detalle.', enlace: '/solicitudes', hecho: lista.some((s) => s.estado !== 'registrada') },
     ],
     recientes: lista.slice(0, 5),
     proximas: [],
@@ -93,6 +93,11 @@ function leerOculto(clave: string) {
   try { return localStorage.getItem(clave) === '1'; } catch { return false; }
 }
 
+const panel = 'overflow-hidden rounded-xl border bg-card';
+const tituloPanel = 'flex h-10 items-center border-b px-4 text-sm font-semibold';
+const fila = 'flex min-h-9 items-center justify-between gap-3 px-4 py-1.5 text-sm hover:bg-accent/50 max-md:min-h-11';
+const enlaceCodigo = 'font-mono text-accent-text hover:underline';
+
 function PrimerosPasos({ pasos, usuarioId }: { pasos: Paso[]; usuarioId: number }) {
   // shortcut: "Ocultar" vive en localStorage por usuario; si se borra el navegador, vuelve a aparecer.
   const clave = `servigest:primeros-pasos-ocultos:${usuarioId}`;
@@ -100,31 +105,56 @@ function PrimerosPasos({ pasos, usuarioId }: { pasos: Paso[]; usuarioId: number 
   const hechos = pasos.filter((p) => p.hecho).length;
   if (oculto || hechos === pasos.length) return null;
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle>Primeros pasos</CardTitle>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { try { localStorage.setItem(clave, '1'); } catch { /* sin almacenamiento: solo se oculta ahora */ } setOculto(true); }}>Ocultar</Button>
+    <section className={panel}>
+      <div className="flex items-center justify-between gap-3 px-4 pt-3">
+        <h2 className="text-sm font-semibold">Primeros pasos</h2>
+        <Button type="button" variant="ghost" size="sm" className="-mr-2" onClick={() => { try { localStorage.setItem(clave, '1'); } catch { /* sin almacenamiento: solo se oculta ahora */ } setOculto(true); }}>Ocultar</Button>
+      </div>
+      <div className="flex items-center gap-3 px-4 pb-3 pt-1">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={hechos} aria-label="Primeros pasos completados">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${(hechos / pasos.length) * 100}%` }} />
         </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div>
-          <p className="text-sm text-muted-foreground">{hechos} de {pasos.length}</p>
-          <div className="mt-1 h-2 rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={hechos} aria-label="Primeros pasos completados">
-            <div className="h-2 rounded-full bg-primary" style={{ width: `${(hechos / pasos.length) * 100}%` }} />
-          </div>
-        </div>
-        <ol className="space-y-2">
-          {pasos.map((p, i) => (
-            <li key={p.texto} className="flex items-center gap-3 text-sm">
-              <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${p.hecho ? 'bg-primary text-primary-foreground' : 'border'}`}>{p.hecho ? '✓' : i + 1}</span>
-              {p.hecho ? <span className="text-muted-foreground line-through">{p.texto}</span> : <Link className="text-primary hover:underline" to={p.enlace}>{p.texto}</Link>}
+        <p className="tnum text-xs text-muted-foreground">{hechos} de {pasos.length}</p>
+      </div>
+      <ol className="divide-y border-t">
+        {pasos.map((p) => {
+          const marca = p.hecho
+            ? <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" strokeWidth={2.5} /></span>
+            : <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-[1.5px] border-faint" />;
+          const texto = (
+            <span className="min-w-0 flex-1">
+              <span className={`block text-sm ${p.hecho ? 'text-muted-foreground line-through' : 'font-medium text-foreground'}`}>{p.texto}</span>
+              <span className="block text-xs text-muted-foreground">{p.detalle}</span>
+            </span>
+          );
+          return (
+            <li key={p.texto}>
+              {p.hecho
+                ? <div className="flex items-center gap-3 px-4 py-2">{marca}{texto}</div>
+                : (
+                  <Link to={p.enlace} className="flex items-center gap-3 px-4 py-2 hover:bg-accent/50 focus-visible:-outline-offset-2">
+                    {marca}{texto}
+                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-faint" strokeWidth={1.75} />
+                  </Link>
+                )}
               <span className="sr-only">{p.hecho ? '(hecho)' : '(pendiente)'}</span>
             </li>
-          ))}
-        </ol>
-      </CardContent>
-    </Card>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function Vacio({ titulo, texto, accion, enlace }: { titulo: string; texto: string; accion: string; enlace: string }) {
+  return (
+    <section className={`${panel} flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm`}>
+      <div>
+        <p className="font-medium">{titulo}</p>
+        <p className="text-muted-foreground">{texto}</p>
+      </div>
+      <Button asChild variant="outline"><Link to={enlace}>{accion}</Link></Button>
+    </section>
   );
 }
 
@@ -154,67 +184,57 @@ export default function HomePage() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Inicio</p>
-          <h1 className="mt-1 text-xl font-medium">Hola, {user.nombre}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{SALUDO[user.rol]}</p>
+          <h1 className="text-lg font-semibold tracking-tight">Hola, {user.nombre}</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{SALUDO[user.rol]}</p>
         </div>
         {(user.rol === 'cliente' || user.rol === 'coordinador') && <Button asChild><Link to="/solicitudes/nueva">Nueva solicitud</Link></Button>}
       </header>
 
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="aviso aviso-error">{error}</p>}
       {!resumen ? !error && <p role="status" className="text-sm text-muted-foreground">Cargando tu resumen…</p> : (
         <>
           <PrimerosPasos pasos={resumen.pasos} usuarioId={user.id} />
-          <section className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Resumen">
+          {/* Contadores separados por líneas finas: el gap de 1px deja ver el borde entre celdas. */}
+          <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none" aria-label="Resumen">
             {resumen.contadores.map((c) => (
-              <Link key={c.etiqueta} to={c.enlace} className="rounded-xl border bg-card p-4 hover:bg-accent">
-                <span className="block text-xs font-medium uppercase text-muted-foreground">{c.etiqueta}</span>
-                <span className={`mt-1 block text-xl font-medium tabular-nums ${c.destacado ? 'text-primary' : ''}`}>{c.valor}</span>
+              <Link key={c.etiqueta} to={c.enlace} className="flex min-h-11 items-baseline justify-between gap-3 bg-card px-4 py-2.5 hover:bg-accent focus-visible:-outline-offset-2 max-sm:last:odd:col-span-2">
+                <span className="text-sm text-muted-foreground">{c.etiqueta}</span>
+                <span className={`tnum text-md font-semibold ${c.destacado ? 'text-accent-text' : ''}`}>{c.valor}</span>
               </Link>
             ))}
           </section>
 
           {resumen.recientes.length > 0 && (
-            <Card>
-              <CardHeader><CardTitle>{user.rol === 'tecnico' ? 'Tus solicitudes recientes' : 'Tus últimas solicitudes'}</CardTitle></CardHeader>
-              <CardContent>
-                <ul className="divide-y">
-                  {resumen.recientes.map((s) => (
-                    <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span><Link className="font-mono text-primary hover:underline" to={`/solicitudes/${s.id}`}>{s.codigo}</Link> · {s.equipo}</span>
-                      <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+            <section className={panel}>
+              <h2 className={tituloPanel}>{user.rol === 'tecnico' ? 'Tus solicitudes recientes' : 'Tus últimas solicitudes'}</h2>
+              <ul className="divide-y">
+                {resumen.recientes.map((s) => (
+                  <li key={s.id} className={fila}>
+                    <span className="min-w-0 truncate"><Link className={enlaceCodigo} to={`/solicitudes/${s.id}`}>{s.codigo}</Link> <span className="text-faint">·</span> {s.equipo}</span>
+                    <Pildora tono={ESTADOS[s.estado].tono}>{ESTADOS[s.estado].nombre}</Pildora>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           {resumen.proximas.length > 0 && (
-            <Card>
-              <CardHeader><CardTitle>Próximas a vencer</CardTitle></CardHeader>
-              <CardContent>
-                <ul className="space-y-2">
-                  {resumen.proximas.map((p) => (
-                    <li key={p.id} className="flex justify-between gap-3 text-sm">
-                      <Link className="font-mono text-primary hover:underline" to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
-                      <span className="text-muted-foreground">{venceEn(p.fechaLimite)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+            <section className={panel}>
+              <h2 className={tituloPanel}>Próximas a vencer</h2>
+              <ul className="divide-y">
+                {resumen.proximas.map((p) => (
+                  <li key={p.id} className={fila}>
+                    <Link className={enlaceCodigo} to={`/solicitudes/${p.id}`}>{p.codigo}</Link>
+                    <span className="tnum text-muted-foreground">{venceEn(p.fechaLimite)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           {resumen.recientes.length === 0 && user.rol === 'cliente' && (
-            <Card><CardContent className="p-6 text-sm">
-              <p className="font-medium">Todavía no registraste solicitudes.</p>
-              <p className="mt-1 text-muted-foreground">Cuando algo falle, regístralo aquí y sigue su avance hasta que se cierre.</p>
-            </CardContent></Card>
+            <Vacio titulo="Todavía no registraste solicitudes." texto="Cuando algo falle, regístralo aquí y sigue su avance hasta que se cierre." accion="Registrar solicitud" enlace="/solicitudes/nueva" />
           )}
           {resumen.recientes.length === 0 && user.rol === 'tecnico' && (
-            <Card><CardContent className="p-6 text-sm">
-              <p className="font-medium">No tienes solicitudes asignadas.</p>
-              <p className="mt-1 text-muted-foreground">Cuando el coordinador te asigne una, te llegará un aviso a la campana.</p>
-            </CardContent></Card>
+            <Vacio titulo="No tienes solicitudes asignadas." texto="Cuando el coordinador te asigne una, te llegará un aviso a la campana." accion="Ver notificaciones" enlace="/notificaciones" />
           )}
         </>
       )}

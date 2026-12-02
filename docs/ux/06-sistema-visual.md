@@ -1,5 +1,21 @@
 # Sistema visual
 
+> **Rediseño vigente (2026-11-28, rama `rediseno/interfaz`).** El front usa una estructura densa con paleta monocroma. Donde este documento y la tabla siguiente no coincidan, manda la tabla; los valores exactos están en `frontend/src/index.css`.
+>
+> | Aspecto | Antes | Ahora |
+> |---|---|---|
+> | Tema | Según el sistema operativo | Oscuro por defecto, con interruptor a claro que se recuerda |
+> | Acento | Azul `#2567FF` | Ninguno: paleta monocroma. Botón principal claro sobre oscuro (`#EDEDED`) y oscuro sobre claro (`#171717`). El color queda solo para los tonos de estado |
+> | Fondo oscuro | `#0E0E10` | Negro `#000000`, barra lateral `#050505`, tarjeta `#0A0A0A`, borde `#222222` |
+> | Botones | Píldora | Rectangulares, radio 8, alto 32 (28 pequeño, 40 grande) |
+> | Radios | Tarjeta 14, modal 24 | Control 8, tarjeta 12, modal 14 |
+> | Navegación | Barra superior | Barra lateral de 232 px, plegable en móvil |
+> | Tablas | Filas de 44/56 | Filas de 36, encabezado de 12 px sin mayúsculas |
+> | Tarjetas | Con sombra | Borde fino, sin sombra; la sombra queda para modales y menús |
+> | Tonos de estado | Dos juegos (`--tono-*` y `--tone-*`) | Solo `--tone-*-bg/fg/dot` |
+> | Avisos y campos | Clases sueltas con colores fijos | `.aviso .aviso-error/ok/alerta` y `.campo` |
+> | Página pública | No existía | `/` con titulares en Newsreader (solo ahí); el resto usa Inter y Geist Mono |
+
 Estilo de consola sobria: neutros que sostienen casi todo, un solo acento azul, estados con fondo tenue y texto oscuro, botones en píldora y tarjetas de radio 14.
 
 Los valores viven como variables CSS en `frontend/src/index.css` y shadcn/ui los consume. Ningún componente escribe un color o un radio a mano: usa la clase de Tailwind del token (`bg-card`, `text-muted-foreground`, `rounded-xl`…).

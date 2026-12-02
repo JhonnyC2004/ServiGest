@@ -15,7 +15,7 @@ export default function Modal({ open, title, onClose, children }: { open: boolea
       ref={ref}
       onClose={onClose}
       aria-labelledby="modal-titulo"
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border bg-card p-6 text-foreground shadow-lg backdrop:bg-black/35"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-5 text-foreground shadow-[var(--elev)] backdrop:bg-black/55"
     >
       {open && (
         <>

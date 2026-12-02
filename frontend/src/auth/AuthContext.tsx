@@ -91,7 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   const login = useCallback(async (email: string, password: string) => {
-    setLoading(true);
+    // Sin marcar `loading`: las rutas públicas lo usan para cambiar el login por «Validando sesión...»,
+    // y al fallar la clave la pantalla volvía vacía, sin el mensaje de error. El login muestra su propio estado.
     setInitializationError('');
     try {
       const response = await apiRequest<{ data: AuthSession }>('/auth/login', {

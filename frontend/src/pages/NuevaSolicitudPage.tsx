@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import { ApiRequestError } from '@/api/admin';
 import { MAX_ADJUNTOS, crearSolicitud, listarCategorias, listarClientes, listarPrioridades, listarSedes, problemaAdjunto, subirAdjunto, type Opcion, type Sede } from '@/api/solicitudes';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const campo = 'mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive';
+// .campo no va en capa de Tailwind: el borde de error necesita !important para ganarle.
+const campo = 'campo mt-1.5 aria-invalid:border-destructive!';
 const etiqueta = 'block text-sm font-medium';
 type Errores = Partial<Record<'clienteId' | 'sedeId' | 'categoriaId' | 'prioridadId' | 'equipo' | 'descripcion', string>>;
 
@@ -105,92 +106,87 @@ export default function NuevaSolicitudPage() {
     }
   }
 
-  const mensaje = (clave: keyof Errores) => errores[clave] && <p id={`${clave}-error`} className="mt-1 text-sm text-destructive">{errores[clave]}</p>;
+  const mensaje = (clave: keyof Errores) => errores[clave] && <p id={`${clave}-error`} className="mt-1 text-xs font-normal text-destructive">{errores[clave]}</p>;
   const invalido = (clave: keyof Errores) => ({ 'aria-invalid': Boolean(errores[clave]), 'aria-describedby': errores[clave] ? `${clave}-error` : undefined });
 
   return (
     <>
-      <header>
-        <Link to="/solicitudes" className="text-sm text-primary hover:underline">← Solicitudes</Link>
-        <h1 className="mt-2 text-xl font-medium">Nueva solicitud</h1>
+      <header className="max-w-2xl">
+        <Link to="/solicitudes" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground max-md:min-h-9"><ChevronLeft strokeWidth={1.75} className="size-4" aria-hidden="true" />Solicitudes</Link>
+        <h1 className="mt-3 text-lg font-semibold tracking-tight">Nueva solicitud</h1>
         <p className="mt-1 text-sm text-muted-foreground">El plazo de atención se calcula según la prioridad.</p>
       </header>
-      <Card className="max-w-2xl">
-        <CardHeader><CardTitle>Datos del servicio</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={enviar} noValidate className="space-y-4">
-            {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-            {esCoordinador && (
-              <label className={etiqueta}>Cliente
-                <select className={campo} value={valores.clienteId} onChange={cambiar('clienteId')} {...invalido('clienteId')}>
-                  <option value="">Elige un cliente</option>
-                  {clientes.map((c) => <option key={c.id} value={c.id}>{c.razonSocial}</option>)}
-                </select>
-                {mensaje('clienteId')}
-              </label>
-            )}
-            <label className={etiqueta}>Sede
-              <select className={campo} value={valores.sedeId} onChange={cambiar('sedeId')} disabled={!clienteId} {...invalido('sedeId')}>
-                <option value="">{clienteId ? 'Elige una sede' : 'Primero elige el cliente'}</option>
-                {sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre} · {s.direccion}</option>)}
-              </select>
-              {mensaje('sedeId')}
-            </label>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className={etiqueta}>Categoría
-                <select className={campo} value={valores.categoriaId} onChange={cambiar('categoriaId')} {...invalido('categoriaId')}>
-                  <option value="">Elige una categoría</option>
-                  {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                </select>
-                {mensaje('categoriaId')}
-              </label>
-              <label className={etiqueta}>Prioridad
-                <select className={campo} value={valores.prioridadId} onChange={cambiar('prioridadId')} {...invalido('prioridadId')}>
-                  <option value="">Elige una prioridad</option>
-                  {prioridades.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {p.horasSla} h</option>)}
-                </select>
-                {mensaje('prioridadId')}
-              </label>
-            </div>
-            <label className={etiqueta}>Equipo o recurso afectado
-              <input className={campo} maxLength={160} placeholder="Nombre o código del equipo" value={valores.equipo} onChange={cambiar('equipo')} {...invalido('equipo')} />
-              {mensaje('equipo')}
-            </label>
-            <label className={etiqueta}>Descripción
-              <textarea className={`${campo} h-32 py-2`} maxLength={4000} placeholder="¿Qué ocurre y desde cuándo?" value={valores.descripcion} onChange={cambiar('descripcion')} {...invalido('descripcion')} />
-              {mensaje('descripcion')}
-            </label>
-            <div className="text-sm">
-              <label className="font-medium" htmlFor="adjuntos">Adjuntos (opcional)</label>
-              <p className="text-xs text-muted-foreground">PDF, PNG, JPG, WEBP o TXT · hasta 5 MB cada uno · máximo 5</p>
-              <input
-                id="adjuntos"
-                type="file"
-                multiple
-                accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
-                disabled={archivos.length >= MAX_ADJUNTOS}
-                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm"
-                onChange={(e) => { elegirArchivos(e.target.files); e.target.value = ''; }}
-              />
-              {errorArchivos && <p className="mt-1 text-sm text-destructive">{errorArchivos}</p>}
-              {archivos.length > 0 && (
-                <ul className="mt-2 space-y-1">
-                  {archivos.map((a, i) => (
-                    <li key={a.name + i} className="flex items-center justify-between gap-2">
-                      <span className="truncate">{a.name}</span>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setArchivos(archivos.filter((_, j) => j !== i))}>Quitar</Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <div className="flex gap-3">
-              <Button type="submit" disabled={guardando}>{guardando ? 'Registrando…' : 'Registrar solicitud'}</Button>
-              <Button asChild variant="outline"><Link to="/solicitudes">Cancelar</Link></Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      <form onSubmit={enviar} noValidate className="max-w-2xl space-y-4">
+        {error && <p role="alert" className="aviso aviso-error">{error}</p>}
+        {esCoordinador && (
+          <label className={etiqueta}>Cliente
+            <select className={campo} value={valores.clienteId} onChange={cambiar('clienteId')} {...invalido('clienteId')}>
+              <option value="">Elige un cliente</option>
+              {clientes.map((c) => <option key={c.id} value={c.id}>{c.razonSocial}</option>)}
+            </select>
+            {mensaje('clienteId')}
+          </label>
+        )}
+        <label className={etiqueta}>Sede
+          <select className={campo} value={valores.sedeId} onChange={cambiar('sedeId')} disabled={!clienteId} {...invalido('sedeId')}>
+            <option value="">{clienteId ? 'Elige una sede' : 'Primero elige el cliente'}</option>
+            {sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre} · {s.direccion}</option>)}
+          </select>
+          {mensaje('sedeId')}
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={etiqueta}>Categoría
+            <select className={campo} value={valores.categoriaId} onChange={cambiar('categoriaId')} {...invalido('categoriaId')}>
+              <option value="">Elige una categoría</option>
+              {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+            </select>
+            {mensaje('categoriaId')}
+          </label>
+          <label className={etiqueta}>Prioridad
+            <select className={campo} value={valores.prioridadId} onChange={cambiar('prioridadId')} {...invalido('prioridadId')}>
+              <option value="">Elige una prioridad</option>
+              {prioridades.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {p.horasSla} h</option>)}
+            </select>
+            {mensaje('prioridadId')}
+          </label>
+        </div>
+        <label className={etiqueta}>Equipo o recurso afectado
+          <input className={campo} maxLength={160} placeholder="Nombre o código del equipo" value={valores.equipo} onChange={cambiar('equipo')} {...invalido('equipo')} />
+          {mensaje('equipo')}
+        </label>
+        <label className={etiqueta}>Descripción
+          <textarea className={campo} rows={6} maxLength={4000} placeholder="¿Qué ocurre y desde cuándo?" value={valores.descripcion} onChange={cambiar('descripcion')} {...invalido('descripcion')} />
+          {mensaje('descripcion')}
+        </label>
+        <div className="text-sm">
+          <label className="font-medium" htmlFor="adjuntos">Adjuntos (opcional)</label>
+          <p className="text-xs text-muted-foreground">PDF, PNG, JPG, WEBP o TXT · hasta 5 MB cada uno · máximo 5</p>
+          <input
+            id="adjuntos"
+            type="file"
+            multiple
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
+            disabled={archivos.length >= MAX_ADJUNTOS}
+            className="mt-2 block w-full text-sm text-muted-foreground file:mr-3 file:h-7 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-input file:bg-transparent file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent max-md:file:h-9"
+            onChange={(e) => { elegirArchivos(e.target.files); e.target.value = ''; }}
+          />
+          {errorArchivos && <p className="mt-1 text-xs text-destructive">{errorArchivos}</p>}
+          {archivos.length > 0 && (
+            <ul className="mt-2 divide-y border-y">
+              {archivos.map((a, i) => (
+                <li key={a.name + i} className="flex min-h-9 items-center justify-between gap-2">
+                  <span className="truncate">{a.name}</span>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setArchivos(archivos.filter((_, j) => j !== i))}>Quitar</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="flex gap-2 border-t pt-4">
+          <Button type="submit" disabled={guardando}>{guardando ? 'Registrando…' : 'Registrar solicitud'}</Button>
+          <Button asChild variant="outline"><Link to="/solicitudes">Cancelar</Link></Button>
+        </div>
+      </form>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from '@/auth/AuthContext';
+import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { PublicOnlyRoute, RequirePasswordChanged, RequireRoles, RequireUser } from '@/auth/ProtectedRoute';
 import AppShell from '@/components/AppShell';
 import AdminPage from '@/pages/AdminPage';
@@ -8,14 +8,23 @@ import DashboardPage from '@/pages/DashboardPage';
 import NotificacionesPage from '@/pages/NotificacionesPage';
 import { ForgotPasswordPage, InitialSetupPage, LoginPage, PasswordChangePage, ProfilePage, ResetPasswordPage } from '@/pages/AuthPages';
 import HomePage from '@/pages/HomePage';
+import LandingPage from '@/pages/LandingPage';
 import UsuariosPage from '@/pages/UsuariosPage';
 import NuevaSolicitudPage from '@/pages/NuevaSolicitudPage';
 import SolicitudDetallePage from '@/pages/SolicitudDetallePage';
 import SolicitudesPage from '@/pages/SolicitudesPage';
 
+// La raíz es pública: presentación para quien no tiene sesión, inicio para quien sí.
+function Raiz() {
+  const { user, loading } = useAuth();
+  if (loading) return <main className="p-8 text-center text-muted-foreground" role="status">Validando sesión...</main>;
+  return user ? <Navigate to="/inicio" replace /> : <LandingPage />;
+}
+
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<Raiz />} />
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/configurar" element={<InitialSetupPage />} />
@@ -26,7 +35,6 @@ function AppRoutes() {
         <Route path="/primer-acceso" element={<PasswordChangePage />} />
         <Route element={<RequirePasswordChanged />}>
           <Route element={<AppShell />}>
-            <Route path="/" element={<Navigate to="/inicio" replace />} />
             <Route path="/inicio" element={<HomePage />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/notificaciones" element={<NotificacionesPage />} />
